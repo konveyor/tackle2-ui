@@ -369,7 +369,7 @@ const useGeneratorFormData = ({
   const onUpdateSuccess = (_id: number) => {
     pushNotification({
       title: t("toastr.success.save", {
-        type: t("terms.generator").toLocaleLowerCase(),
+        type: t("terms.generator"),
       }),
       variant: "success",
     });

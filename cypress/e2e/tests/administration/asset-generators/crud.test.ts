@@ -46,7 +46,7 @@ describe(["@tier2", "@tier2_A"], "CRUD operations on Asset Generators", () => {
     generator.edit({ name: newName });
     checkSuccessAlert(
       successAlertMessage,
-      "generator was successfully saved.",
+      "Generator was successfully saved.",
       true
     );
     exists(newName);
