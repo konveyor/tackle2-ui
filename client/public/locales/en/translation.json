@@ -1122,15 +1122,6 @@
       "description_other": "These applications are ready to use {{targetProfile}} to generate assets. Assets will be generated based on the applications' profiles, target profile, input parameters, and generator settings.",
       "selectedApplications_one": "Selected application",
       "selectedApplications_other": "Selected applications ({{count}})"
-    },
-    "results": {
-      "title": "Asset Generation Results",
-      "summary": "Summary of asset generation task submissions.",
-      "noResults": "No results available.",
-      "failedSubmissions_one": "Failed Submission",
-      "failedSubmissions_other": "Failed Submissions ({{count}})",
-      "successSubmissions_one": "Successful Submission",
-      "successSubmissions_other": "Successful Submissions ({{count}})"
     }
   },
   "credentials": {

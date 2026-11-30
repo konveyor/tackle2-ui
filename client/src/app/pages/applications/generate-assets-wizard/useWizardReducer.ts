@@ -6,14 +6,14 @@ import { TargetProfile } from "@app/api/models";
 
 import { AdvancedOptionsState } from "./step-advanced-options";
 import { ParameterState } from "./step-capture-parameters";
-import { ResultsData } from "./step-results";
 
 export interface WizardState {
   profile?: TargetProfile;
   parameters: ParameterState;
   advancedOptions: AdvancedOptionsState;
+  /** True once the Advanced options step was visited for the current profile. */
+  advancedOptionsVisited: boolean;
   isReady: boolean;
-  results: ResultsData | null;
 }
 
 const INITIAL_WIZARD_STATE: WizardState = {
@@ -26,15 +26,14 @@ const INITIAL_WIZARD_STATE: WizardState = {
     isValid: true,
     renderTemplates: true,
   },
+  advancedOptionsVisited: false,
   isReady: false,
-  results: null,
 };
 
 type WizardAction =
   | { type: "SET_PROFILE"; payload: TargetProfile }
   | { type: "SET_PARAMETERS"; payload: ParameterState }
   | { type: "SET_ADVANCED_OPTIONS"; payload: AdvancedOptionsState }
-  | { type: "SET_RESULTS"; payload: ResultsData | null }
   | { type: "RESET"; payload: WizardState };
 
 const wizardReducer = (
@@ -44,6 +43,18 @@ const wizardReducer = (
   if (action) {
     switch (action.type) {
       case "SET_PROFILE":
+        // Parameters and the Advanced-visited flag belong to the previous
+        // profile's generators. Reset both when the profile changes so the
+        // capture step re-seeds defaults for the new profile and Review cannot
+        // submit stale keys/values. The profile rows are clickable and can fire
+        // this action again with the current profile; keep the values then.
+        if (draft.profile?.id !== action.payload.id) {
+          draft.parameters = {
+            isValid: false,
+            parametersRequired: false,
+          };
+          draft.advancedOptionsVisited = false;
+        }
         draft.profile = action.payload;
         break;
       case "SET_PARAMETERS":
@@ -51,9 +62,7 @@ const wizardReducer = (
         break;
       case "SET_ADVANCED_OPTIONS":
         draft.advancedOptions = action.payload;
-        break;
-      case "SET_RESULTS":
-        draft.results = action.payload;
+        draft.advancedOptionsVisited = true;
         break;
       case "RESET":
         return action.payload;
@@ -113,13 +122,6 @@ export const useWizardReducer = (init?: InitialStateRecipe) => {
     [dispatch]
   );
 
-  const setResults = useCallback(
-    (results: ResultsData | null) => {
-      dispatch({ type: "SET_RESULTS", payload: results });
-    },
-    [dispatch]
-  );
-
   const reset = useCallback(() => {
     dispatch({ type: "RESET", payload: firstInitialState });
   }, [firstInitialState, dispatch]);
@@ -129,7 +131,6 @@ export const useWizardReducer = (init?: InitialStateRecipe) => {
     setProfile,
     setParameters,
     setAdvancedOptions,
-    setResults,
     reset,
   };
 };
