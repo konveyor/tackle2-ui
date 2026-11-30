@@ -1083,6 +1083,7 @@
     "description_other": "Generate deployment assets for {{count}} selected applications.",
     "noApplicationsReady": "No applications are ready for asset generation. Applications must have an assets repository configured.",
     "noTasksSubmitted": "No asset generation tasks were submitted.",
+    "sharedParameterTooltip": "This value is shared by all generators that declare this parameter.",
     "toast": {
       "submittedOk": "Asset generation tasks submitted",
       "submittedFailed": "Asset generation task submissions failed"
