@@ -11,7 +11,9 @@ import {
   Panel,
   PanelMain,
   PanelMainBody,
+  Tooltip,
 } from "@patternfly/react-core";
+import { ExclamationTriangleIcon } from "@patternfly/react-icons";
 
 import { JsonDocument, JsonSchemaObject, TargetProfile } from "@app/api/models";
 import { HookFormPFGroupController } from "@app/components/HookFormPFFields";
@@ -24,6 +26,8 @@ import {
   schemaDefaults,
 } from "@app/utils/json-schema";
 import { wrapAsEvent } from "@app/utils/utils";
+
+import { buildParameterSections } from "./parameter-sections";
 
 export interface ParameterState {
   isValid: boolean;
@@ -66,7 +70,9 @@ const useParametersStateChangeHandler = (
   }, [onParametersChanged, parameterState]);
 };
 
-const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
+export const useGeneratorsForTargetProfile = (
+  targetProfile?: TargetProfile
+) => {
   const { generators: fetchedGenerators } = useFetchGenerators();
 
   const allGenerators = React.useMemo(
@@ -87,10 +93,27 @@ const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
     [allGenerators]
   );
 
-  return {
-    allGenerators,
-    generators,
-  };
+  return { generators };
+};
+
+/** Builds the warning-label icon for parameters declared by several generators. */
+export const buildSharedParameterLabelIcons = (
+  sharedKeys: Set<string>,
+  message: string
+): Record<string, React.ReactElement> => {
+  const icons: Record<string, React.ReactElement> = {};
+  sharedKeys.forEach((key) => {
+    icons[key] = (
+      <Tooltip content={message}>
+        <ExclamationTriangleIcon
+          tabIndex={0}
+          aria-label={message}
+          color="var(--pf-t--global--icon--color--status--warning--default)"
+        />
+      </Tooltip>
+    );
+  });
+  return icons;
 };
 
 export const CaptureParameters: React.FC<{
@@ -110,16 +133,21 @@ export const CaptureParameters: React.FC<{
     return schemas.length === 0 ? undefined : combineSchemas(schemas);
   }, [generators]);
 
-  // Show one collapsible section per generator, listing the parameters it
-  // contributes to the combined schema.
-  const sections = React.useMemo(
-    () =>
-      generators.map((g) => ({
-        id: String(g.id),
-        title: g.name,
-        propertyKeys: Object.keys(g.params?.properties ?? {}),
-      })),
+  // Show one collapsible section per generator. A parameter declared by more
+  // than one generator is shown once, under the generator whose definition the
+  // combined schema kept, with a warning tooltip on the label.
+  const { sections, sharedKeys } = React.useMemo(
+    () => buildParameterSections(generators),
     [generators]
+  );
+
+  const propertyLabelIcons = React.useMemo(
+    () =>
+      buildSharedParameterLabelIcons(
+        sharedKeys,
+        t("generateAssetsWizard.sharedParameterTooltip")
+      ),
+    [sharedKeys, t]
   );
 
   const validationSchema = yup.object().shape({
@@ -146,9 +174,10 @@ export const CaptureParameters: React.FC<{
 
   const defaults = React.useMemo(() => schemaDefaults(schema), [schema]);
 
-  // Update form values when the combined schema changes. Values the user has
-  // already entered win over the schema defaults, so re-entering the step keeps
-  // earlier input.
+  // Seed the form whenever the combined schema changes (including when this
+  // step remounts): start with the schema defaults, then spread the form's
+  // current values so they win. Only keys missing from the form get a default,
+  // so navigating back to this step does not overwrite what was entered.
   React.useEffect(() => {
     if (schema) {
       setValue("schema", schema);
@@ -212,6 +241,7 @@ export const CaptureParameters: React.FC<{
                     <SchemaDefinedField
                       id={name}
                       sections={sections}
+                      propertyLabelIcons={propertyLabelIcons}
                       jsonDocument={value ?? {}}
                       jsonSchema={schema}
                       onDocumentChanged={(newJsonDocument) => {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { ReactElement, useMemo, useState } from "react";
 import { Language } from "@patternfly/react-code-editor";
 import { Panel, PanelHeader, PanelMain, Switch } from "@patternfly/react-core";
 
@@ -19,6 +19,8 @@ export interface ISchemaDefinedFieldProps {
   editorLanguage?: Language.json | Language.yaml;
   /** Render the fields inside collapsible sections, e.g. one section per generator. */
   sections?: SchemaFieldSection[];
+  /** Optional label icon per top-level property, keyed by property name. */
+  propertyLabelIcons?: Record<string, ReactElement>;
 }
 
 export const SchemaDefinedField = ({
@@ -30,6 +32,7 @@ export const SchemaDefinedField = ({
   isReadOnly = false,
   editorLanguage = Language.json,
   sections,
+  propertyLabelIcons,
 }: ISchemaDefinedFieldProps) => {
   const [isJsonView, setIsJsonView] = useState<boolean>(
     !jsonSchema || isComplexSchema(jsonSchema)
@@ -41,7 +44,6 @@ export const SchemaDefinedField = ({
 
   const isComplex = useMemo(() => {
     const isComplex = jsonSchema && isComplexSchema(jsonSchema);
-    // console.log("jsonSchema", jsonSchema, "isComplex?", isComplex);
     return isComplex;
   }, [jsonSchema]);
 
@@ -76,6 +78,7 @@ export const SchemaDefinedField = ({
             jsonSchema={jsonSchema}
             onDocumentChanged={onChangeHandler}
             sections={sections}
+            propertyLabelIcons={propertyLabelIcons}
           />
         )}
       </PanelMain>

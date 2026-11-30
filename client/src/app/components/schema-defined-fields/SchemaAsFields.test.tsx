@@ -59,6 +59,37 @@ describe("SchemaAsFields", () => {
     expect(screen.getByLabelText("enabled")).toBeInTheDocument();
   });
 
+  it("renders an overlapping property in the last section that lists it", () => {
+    const overlappingSchema: JsonSchemaObject = {
+      type: "object",
+      properties: {
+        ns: { type: "string" },
+        aParam: { type: "string" },
+        bParam: { type: "string" },
+      },
+    };
+
+    render(
+      <SchemaAsFields
+        id="test"
+        jsonDocument={{}}
+        jsonSchema={overlappingSchema}
+        sections={[
+          { id: "A", title: "Group A", propertyKeys: ["ns", "aParam"] },
+          { id: "B", title: "Group B", propertyKeys: ["ns", "bParam"] },
+        ]}
+      />
+    );
+
+    // "ns" appears in both sections; it is rendered only in the last one (B),
+    // so the DOM order is: aParam (A), ns (B), bParam (B).
+    const inputIds = Array.from(document.querySelectorAll("input")).map(
+      (input) => input.id
+    );
+    expect(inputIds).toEqual(["field-aParam", "field-ns", "field-bParam"]);
+    expect(screen.getAllByLabelText("ns")).toHaveLength(1);
+  });
+
   it("keeps a dotted property name as a single flat key when the value is edited", async () => {
     const dottedSchema: JsonSchemaObject = {
       type: "object",

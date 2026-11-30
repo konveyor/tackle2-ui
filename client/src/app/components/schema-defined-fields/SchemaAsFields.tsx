@@ -39,6 +39,12 @@ export interface SchemaAsFieldsProps {
    * any section are rendered after them, without a section.
    */
   sections?: SchemaFieldSection[];
+  /**
+   * Optional icon shown beside a top-level property's label, keyed by property
+   * name. Nested properties are not affected. The wizard uses it to flag a
+   * parameter declared by more than one generator.
+   */
+  propertyLabelIcons?: Record<string, React.ReactElement>;
 }
 
 /**
@@ -91,7 +97,13 @@ const encodeSchemaKeys = (schema: JsonSchemaObject): JsonSchemaObject => {
   };
 };
 
-interface FieldProps {
+/** Props shared by the field components that render a label. */
+interface LabelIconProps {
+  /** Icon shown next to this field's label (see `propertyLabelIcons`). */
+  labelIcon?: React.ReactElement;
+}
+
+interface FieldProps extends LabelIconProps {
   isReadOnly?: boolean;
   fieldKey: string;
   fieldSchema: JsonSchemaObject;
@@ -109,6 +121,7 @@ const StringField: React.FC<FieldProps> = ({
   name,
   path,
   required,
+  labelIcon,
 }) => {
   const { control } = useFormContext();
   const fieldId = `field-${path}`;
@@ -119,6 +132,7 @@ const StringField: React.FC<FieldProps> = ({
       control={control}
       name={name}
       label={fieldSchema.title || fieldKey}
+      labelIcon={labelIcon}
       helperText={fieldSchema.description}
       fieldId={fieldId}
       isRequired={required}
@@ -133,6 +147,7 @@ const NumberField: React.FC<FieldProps> = ({
   name,
   path,
   required,
+  labelIcon,
 }) => {
   const { control } = useFormContext();
   const fieldId = `field-${path}`;
@@ -143,6 +158,7 @@ const NumberField: React.FC<FieldProps> = ({
       control={control}
       name={name}
       label={fieldSchema.title || fieldKey}
+      labelIcon={labelIcon}
       helperText={fieldSchema.description}
       fieldId={fieldId}
       isRequired={required}
@@ -158,6 +174,7 @@ const BooleanField: React.FC<FieldProps> = ({
   name,
   path,
   required,
+  labelIcon,
 }) => {
   const {
     control,
@@ -172,6 +189,7 @@ const BooleanField: React.FC<FieldProps> = ({
       control={control}
       name={name}
       label={fieldSchema.title || fieldKey}
+      labelIcon={labelIcon}
       helperText={fieldSchema.description}
       fieldId={fieldId}
       isRequired={required}
@@ -227,7 +245,7 @@ const ObjectField: React.FC<FieldProps> = ({
   );
 };
 
-interface SchemaFieldProps {
+interface SchemaFieldProps extends LabelIconProps {
   isReadOnly?: boolean;
   fieldKey: string;
   fieldSchema: JsonSchemaObject;
@@ -245,6 +263,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
   name,
   path,
   parentSchema,
+  labelIcon,
 }) => {
   const required = parentSchema?.required?.includes(fieldKey) ?? false;
 
@@ -258,6 +277,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
           name={name}
           path={path}
           required={required}
+          labelIcon={labelIcon}
         />
       );
     case "number":
@@ -270,6 +290,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
           name={name}
           path={path}
           required={required}
+          labelIcon={labelIcon}
         />
       );
     case "boolean":
@@ -281,6 +302,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
           name={name}
           path={path}
           required={required}
+          labelIcon={labelIcon}
         />
       );
     case "object":
@@ -306,6 +328,7 @@ export const SchemaAsFields: React.FC<SchemaAsFieldsProps> = ({
   onDocumentChanged,
   isReadOnly = false,
   sections,
+  propertyLabelIcons,
 }) => {
   const { t } = useTranslation();
   const [collapsedSections, setCollapsedSections] = React.useState<
@@ -367,17 +390,24 @@ export const SchemaAsFields: React.FC<SchemaAsFieldsProps> = ({
       name={encodeKey(key)}
       path={key}
       parentSchema={jsonSchema}
+      labelIcon={propertyLabelIcons?.[key]}
     />
   );
 
-  // A property shared by more than one section is rendered once, in the first
-  // section that lists it, to avoid binding two inputs to the same field.
+  // If a property appears in several sections, render it only in the last one,
+  // so it gets a single input. renderedKeys skips repeats within one section.
+  const lastSectionIndexByKey = new Map<string, number>();
+  (sections ?? []).forEach((section, index) => {
+    section.propertyKeys.forEach((key) =>
+      lastSectionIndexByKey.set(key, index)
+    );
+  });
   const renderedKeys = new Set<string>();
 
   return (
     <FormProvider {...methods}>
       <div id={`${id}-form`} className={styles.form}>
-        {(sections ?? []).map((section) => (
+        {(sections ?? []).map((section, sectionIndex) => (
           <ExpandableSection
             key={section.id}
             toggleText={section.title}
@@ -392,7 +422,11 @@ export const SchemaAsFields: React.FC<SchemaAsFieldsProps> = ({
             <div className={styles.form}>
               {section.propertyKeys.map((key) => {
                 const fieldSchema = properties[key];
-                if (!fieldSchema || renderedKeys.has(key)) {
+                if (
+                  !fieldSchema ||
+                  lastSectionIndexByKey.get(key) !== sectionIndex ||
+                  renderedKeys.has(key)
+                ) {
                   return null;
                 }
                 renderedKeys.add(key);
