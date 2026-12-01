@@ -136,6 +136,16 @@ jobs:
           echo "ingress is ready at: ${minikube_ip}"
           echo "UI_URL=https://${minikube_ip}" >>$GITHUB_ENV
 
+      - name: Wait for UI deployment to be ready
+        run: |
+          kubectl wait \
+            -n konveyor-tackle \
+            deployment/tackle-ui \
+            --timeout=120s \
+            --for=condition=Available
+
+          echo "UI deployment is ready"
+
       - name: "Checkout the repo (ref: ${{ inputs.test_ref }})"
         uses: actions/checkout@v7
         with:
