@@ -35,9 +35,7 @@ interface DownloadOptions {
 
 export const useFetchApplications = (
   refetchInterval:
-    | number
-    | false
-    | (() => number | false) = DEFAULT_REFETCH_INTERVAL
+    number | false | (() => number | false) = DEFAULT_REFETCH_INTERVAL
 ) => {
   const queryClient = useQueryClient();
   const { isLoading, isSuccess, error, refetch, data } = useQuery({

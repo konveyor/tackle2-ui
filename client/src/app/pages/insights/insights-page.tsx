@@ -26,8 +26,7 @@ import {
 import { InsightDetailDrawer } from "./insight-detail-drawer";
 
 export type InsightsTabPath =
-  | typeof Paths.insightsAllTab
-  | typeof Paths.insightsSingleAppTab;
+  typeof Paths.insightsAllTab | typeof Paths.insightsSingleAppTab;
 
 export const InsightsPage: React.FC = () => {
   const { t } = useTranslation();
