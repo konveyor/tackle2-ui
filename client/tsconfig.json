@@ -4,13 +4,13 @@
   "include": ["src/**/*", "config/**/*", "types/**/*"],
 
   "compilerOptions": {
-    "baseUrl": ".",
     "outDir": "dist",
 
     "module": "es2022",
     "moduleResolution": "bundler",
     "target": "es2023",
     "lib": ["es2022", "es2023.array", "DOM", "DOM.Iterable"],
+    "types": ["node", "jest"],
     "typeRoots": ["types", "node_modules/@types", "../node_modules/@types"],
 
     "strict": true,
@@ -31,8 +31,9 @@
     "preserveWatchOutput": true,
 
     "paths": {
-      "@app/*": ["src/app/*"],
-      "@mocks/*": ["src/mocks/*"]
+      "@app/*": ["./src/app/*"],
+      "@mocks/*": ["./src/mocks/*"],
+      "config/*": ["./config/*"]
     }
   },
 

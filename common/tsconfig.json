@@ -4,8 +4,9 @@
   "include": ["src/**/*"],
 
   "compilerOptions": {
-    "baseUrl": ".",
+    "rootDir": "./src",
     "outDir": "./dist",
+    "types": ["node"],
 
     "module": "es2022",
     "moduleResolution": "bundler",

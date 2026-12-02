@@ -170,7 +170,12 @@ export class Token {
         let tokens: TokenRecord[] = [];
         if (Array.isArray(body)) {
           tokens = body;
-        } else if (body && Array.isArray(body.data)) {
+        } else if (
+          body &&
+          typeof body === "object" &&
+          "data" in body &&
+          Array.isArray(body.data)
+        ) {
           tokens = body.data;
         }
 

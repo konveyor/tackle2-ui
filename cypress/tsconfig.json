@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "target": "es2023",
     "lib": ["es2022", "es2023.array", "DOM", "DOM.Iterable"],
     "module": "es2022",
@@ -14,6 +13,7 @@
       "cypress-real-events",
       "@testing-library/cypress"
     ],
+    "strict": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "allowJs": true,
