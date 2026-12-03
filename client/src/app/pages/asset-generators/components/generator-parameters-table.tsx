@@ -91,7 +91,7 @@ const GeneratorParametersTable: React.FC<GeneratorParametersTableProps> = ({
           </ToolbarItem>
         </ToolbarContent>
       </Toolbar>
-      <Table {...tableProps} aria-label="Asset generator parameters table">
+      <Table {...tableProps} aria-label={t("terms.generatorParametersTable")}>
         <Thead>
           <Tr>
             <TableHeaderContentWithControls {...tableControls}>

@@ -535,6 +535,7 @@
     "general": "General",
     "generators": "Generators",
     "generator": "Generator",
+    "generatorParametersTable": "Asset generator parameters table",
     "generatorTemplateRepository": "Template repository",
     "generatorType": "Generator type",
     "generalConfig": "General configuration",
