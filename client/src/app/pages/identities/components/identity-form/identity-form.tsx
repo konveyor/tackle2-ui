@@ -87,7 +87,7 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({
     });
   };
 
-  const { mutate: createIdentity } = useCreateIdentityMutation(
+  const createIdentityMutation = useCreateIdentityMutation(
     (identity) => {
       pushNotification({
         title: t("toastr.success.createWhat", {
@@ -101,7 +101,7 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({
     (error) => notifyError(getAxiosErrorMessage(error))
   );
 
-  const { mutate: updateIdentity } = useUpdateIdentityMutation(
+  const updateIdentityMutation = useUpdateIdentityMutation(
     (identity) => {
       pushNotification({
         title: t("toastr.success.saveWhat", {
@@ -184,9 +184,9 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({
 
       // Update/Create!
       if (identity) {
-        updateIdentity({ id: identity.id, ...payload });
+        updateIdentityMutation.mutate({ id: identity.id, ...payload });
       } else {
-        createIdentity(payload);
+        createIdentityMutation.mutate(payload);
       }
     } catch (e) {
       notifyError(getAxiosErrorMessage(e as AxiosError));
@@ -426,7 +426,12 @@ export const IdentityForm: React.FC<IdentityFormProps> = ({
                 id="submit"
                 variant={ButtonVariant.primary}
                 isDisabled={
-                  !isValid || isSubmitting || isValidating || !isDirty
+                  !isValid ||
+                  isSubmitting ||
+                  isValidating ||
+                  createIdentityMutation.isPending ||
+                  updateIdentityMutation.isPending ||
+                  !isDirty
                 }
               >
                 {!identity ? "Create" : "Save"}
