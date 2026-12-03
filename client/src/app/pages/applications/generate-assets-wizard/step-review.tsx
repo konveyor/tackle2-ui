@@ -21,8 +21,13 @@ import { SchemaDefinedField } from "@app/components/schema-defined-fields";
 
 import { DecoratedApplication } from "../useDecoratedApplications";
 
+import { buildParameterSections } from "./parameter-sections";
 import { AdvancedOptionsState } from "./step-advanced-options";
-import { ParameterState } from "./step-capture-parameters";
+import {
+  ParameterState,
+  buildSharedParameterLabelIcons,
+  useGeneratorsForTargetProfile,
+} from "./step-capture-parameters";
 
 export const Review: React.FC<{
   applications: DecoratedApplication[];
@@ -31,6 +36,19 @@ export const Review: React.FC<{
   advancedOptions: AdvancedOptionsState;
 }> = ({ applications, targetProfile, parameters, advancedOptions }) => {
   const { t } = useTranslation();
+  const { generators } = useGeneratorsForTargetProfile(targetProfile);
+  const { sharedKeys } = React.useMemo(
+    () => buildParameterSections(generators),
+    [generators]
+  );
+  const propertyLabelIcons = React.useMemo(
+    () =>
+      buildSharedParameterLabelIcons(
+        sharedKeys,
+        t("generateAssetsWizard.sharedParameterTooltip")
+      ),
+    [sharedKeys, t]
+  );
   const showParameters = parameters.parametersRequired && parameters.parameters;
 
   return (
@@ -105,6 +123,8 @@ export const Review: React.FC<{
                           id="generate-assets-parameters-review"
                           jsonDocument={parameters.parameters ?? {}}
                           jsonSchema={parameters.schema}
+                          propertyLabelIcons={propertyLabelIcons}
+                          booleanField="select"
                           isReadOnly={true}
                         />
                       </div>

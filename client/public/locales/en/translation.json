@@ -535,6 +535,7 @@
     "general": "General",
     "generators": "Generators",
     "generator": "Generator",
+    "generatorParametersTable": "Asset generator parameters table",
     "generatorTemplateRepository": "Template repository",
     "generatorType": "Generator type",
     "generalConfig": "General configuration",
@@ -1083,6 +1084,7 @@
     "description_other": "Generate deployment assets for {{count}} selected applications.",
     "noApplicationsReady": "No applications are ready for asset generation. Applications must have an assets repository configured.",
     "noTasksSubmitted": "No asset generation tasks were submitted.",
+    "sharedParameterTooltip": "This value is shared by all generators that declare this parameter.",
     "toast": {
       "submittedOk": "Asset generation tasks submitted",
       "submittedFailed": "Asset generation task submissions failed"
@@ -1122,15 +1124,6 @@
       "description_other": "These applications are ready to use {{targetProfile}} to generate assets. Assets will be generated based on the applications' profiles, target profile, input parameters, and generator settings.",
       "selectedApplications_one": "Selected application",
       "selectedApplications_other": "Selected applications ({{count}})"
-    },
-    "results": {
-      "title": "Asset Generation Results",
-      "summary": "Summary of asset generation task submissions.",
-      "noResults": "No results available.",
-      "failedSubmissions_one": "Failed Submission",
-      "failedSubmissions_other": "Failed Submissions ({{count}})",
-      "successSubmissions_one": "Successful Submission",
-      "successSubmissions_other": "Successful Submissions ({{count}})"
     }
   },
   "credentials": {
