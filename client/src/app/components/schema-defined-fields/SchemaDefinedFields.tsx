@@ -21,6 +21,8 @@ export interface ISchemaDefinedFieldProps {
   sections?: SchemaFieldSection[];
   /** Optional label icon per top-level property, keyed by property name. */
   propertyLabelIcons?: Record<string, ReactElement>;
+  /** Render boolean properties as a true/false select instead of a checkbox. */
+  booleanField?: "checkbox" | "select";
 }
 
 export const SchemaDefinedField = ({
@@ -33,6 +35,7 @@ export const SchemaDefinedField = ({
   editorLanguage = Language.json,
   sections,
   propertyLabelIcons,
+  booleanField,
 }: ISchemaDefinedFieldProps) => {
   const [isJsonView, setIsJsonView] = useState<boolean>(
     !jsonSchema || isComplexSchema(jsonSchema)
@@ -79,6 +82,7 @@ export const SchemaDefinedField = ({
             onDocumentChanged={onChangeHandler}
             sections={sections}
             propertyLabelIcons={propertyLabelIcons}
+            booleanField={booleanField}
           />
         )}
       </PanelMain>

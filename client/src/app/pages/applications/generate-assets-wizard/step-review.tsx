@@ -124,6 +124,7 @@ export const Review: React.FC<{
                           jsonDocument={parameters.parameters ?? {}}
                           jsonSchema={parameters.schema}
                           propertyLabelIcons={propertyLabelIcons}
+                          booleanField="select"
                           isReadOnly={true}
                         />
                       </div>

@@ -92,7 +92,9 @@ describe("ParameterFields", () => {
       />
     );
     const toggle = screen.getByRole("button", { name: "terms.defaultValue" });
-    expect(toggle).toHaveTextContent("generatorParameters.true");
+    expect(screen.getByRole("combobox")).toHaveValue(
+      "generatorParameters.true"
+    );
     fireEvent.click(toggle);
     expect(
       screen.getByRole("option", { name: "generatorParameters.true" })
@@ -130,10 +132,8 @@ describe("ParameterFields", () => {
     fireEvent.click(
       screen.getByRole("option", { name: "parameterType.boolean" })
     );
-    const defaultToggle = await screen.findByRole("button", {
-      name: "terms.defaultValue",
-    });
-    expect(defaultToggle).toHaveTextContent("composed.selectOne");
+    const defaultInput = await screen.findByRole("combobox");
+    expect(defaultInput).toHaveAttribute("placeholder", "composed.selectOne");
     expect(screen.queryByText("Invalid default")).not.toBeInTheDocument();
   });
 });
