@@ -416,7 +416,7 @@ export const ProxyForm: React.FC<ProxyFormProps> = ({
                 !isDirty
               }
             >
-              {httpProxy || httpsProxy ? "Update" : "Save"}
+              {httpProxy || httpsProxy ? "Save" : "Update"}
             </Button>
           </ActionGroup>
         )}
