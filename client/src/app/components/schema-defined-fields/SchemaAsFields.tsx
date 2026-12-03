@@ -11,6 +11,7 @@ import {
 import styles from "@patternfly/react-styles/css/components/Form/form";
 
 import { JsonSchemaObject } from "@app/api/models";
+import { BooleanSelect } from "@app/components/BooleanSelect";
 import {
   HookFormPFGroupController,
   HookFormPFTextInput,
@@ -45,6 +46,8 @@ export interface SchemaAsFieldsProps {
    * parameter declared by more than one generator.
    */
   propertyLabelIcons?: Record<string, React.ReactElement>;
+  /** Render boolean properties as a true/false select instead of a checkbox. */
+  booleanField?: "checkbox" | "select";
 }
 
 /**
@@ -112,6 +115,8 @@ interface FieldProps extends LabelIconProps {
   /** Literal document path, used for element ids. */
   path: string;
   required?: boolean;
+  /** Render boolean properties as a true/false select instead of a checkbox. */
+  booleanField?: "checkbox" | "select";
 }
 
 const StringField: React.FC<FieldProps> = ({
@@ -175,6 +180,7 @@ const BooleanField: React.FC<FieldProps> = ({
   path,
   required,
   labelIcon,
+  booleanField = "checkbox",
 }) => {
   const {
     control,
@@ -193,17 +199,33 @@ const BooleanField: React.FC<FieldProps> = ({
       helperText={fieldSchema.description}
       fieldId={fieldId}
       isRequired={required}
-      renderInput={({ field: { value, onChange } }) => (
-        <Checkbox
-          id={fieldId}
-          label={fieldSchema.title || fieldKey}
-          isDisabled={isReadOnly}
-          isChecked={!!value}
-          onChange={onChange}
-          aria-invalid={!isValid}
-          aria-describedby={`${fieldId}-helper`}
-        />
-      )}
+      renderInput={({ field: { value, onChange } }) =>
+        booleanField === "select" ? (
+          <BooleanSelect
+            id={fieldId}
+            value={
+              value === true || value === "true"
+                ? true
+                : value === false || value === "false"
+                  ? false
+                  : undefined
+            }
+            onChange={onChange}
+            isDisabled={isReadOnly}
+            ariaLabel={fieldSchema.title || fieldKey}
+          />
+        ) : (
+          <Checkbox
+            id={fieldId}
+            label={fieldSchema.title || fieldKey}
+            isDisabled={isReadOnly}
+            isChecked={!!value}
+            onChange={onChange}
+            aria-invalid={!isValid}
+            aria-describedby={`${fieldId}-helper`}
+          />
+        )
+      }
     />
   );
 };
@@ -214,6 +236,7 @@ const ObjectField: React.FC<FieldProps> = ({
   fieldSchema,
   name,
   path,
+  booleanField,
 }) => {
   return (
     <FormFieldGroup
@@ -239,6 +262,7 @@ const ObjectField: React.FC<FieldProps> = ({
           name={`${name}.${encodeKey(nestedKey)}`}
           path={path ? `${path}.${nestedKey}` : nestedKey}
           parentSchema={fieldSchema}
+          booleanField={booleanField}
         />
       ))}
     </FormFieldGroup>
@@ -254,6 +278,8 @@ interface SchemaFieldProps extends LabelIconProps {
   /** Literal document path, used for element ids. */
   path: string;
   parentSchema?: JsonSchemaObject;
+  /** Render boolean properties as a true/false select instead of a checkbox. */
+  booleanField?: "checkbox" | "select";
 }
 
 const SchemaField: React.FC<SchemaFieldProps> = ({
@@ -264,6 +290,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
   path,
   parentSchema,
   labelIcon,
+  booleanField,
 }) => {
   const required = parentSchema?.required?.includes(fieldKey) ?? false;
 
@@ -303,6 +330,7 @@ const SchemaField: React.FC<SchemaFieldProps> = ({
           path={path}
           required={required}
           labelIcon={labelIcon}
+          booleanField={booleanField}
         />
       );
     case "object":
@@ -329,6 +357,7 @@ export const SchemaAsFields: React.FC<SchemaAsFieldsProps> = ({
   isReadOnly = false,
   sections,
   propertyLabelIcons,
+  booleanField = "checkbox",
 }) => {
   const { t } = useTranslation();
   const [collapsedSections, setCollapsedSections] = React.useState<
@@ -391,6 +420,7 @@ export const SchemaAsFields: React.FC<SchemaAsFieldsProps> = ({
       path={key}
       parentSchema={jsonSchema}
       labelIcon={propertyLabelIcons?.[key]}
+      booleanField={booleanField}
     />
   );
 

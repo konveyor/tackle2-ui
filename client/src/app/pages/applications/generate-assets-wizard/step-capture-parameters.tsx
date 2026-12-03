@@ -242,6 +242,7 @@ export const CaptureParameters: React.FC<{
                       id={name}
                       sections={sections}
                       propertyLabelIcons={propertyLabelIcons}
+                      booleanField="select"
                       jsonDocument={value ?? {}}
                       jsonSchema={schema}
                       onDocumentChanged={(newJsonDocument) => {

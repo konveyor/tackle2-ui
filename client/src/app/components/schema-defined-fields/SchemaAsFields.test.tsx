@@ -36,6 +36,20 @@ describe("SchemaAsFields", () => {
     expect(screen.getByText("Turn the feature on")).toBeInTheDocument();
   });
 
+  it("renders boolean properties as a select when requested", () => {
+    render(
+      <SchemaAsFields
+        id="test"
+        jsonDocument={{}}
+        jsonSchema={schema}
+        booleanField="select"
+      />
+    );
+
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getByRole("button", { name: "enabled" })).toBeInTheDocument();
+  });
+
   it("renders the listed properties inside a collapsible section", () => {
     render(
       <SchemaAsFields
