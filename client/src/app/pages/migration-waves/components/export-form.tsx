@@ -235,12 +235,10 @@ export const ExportForm: React.FC<ExportFormProps> = ({
             ariaLabel={name}
             value={value}
             options={
-              typesByProject?.map(
-                (issueType): FilterSelectOptionProps => ({
-                  value: issueType.name,
-                  label: issueType.name,
-                })
-              ) ?? []
+              typesByProject?.map((issueType): FilterSelectOptionProps => ({
+                value: issueType.name,
+                label: issueType.name,
+              })) ?? []
             }
             onSelect={(selection) => onChange(selection ?? "")}
           />
