@@ -1,9 +1,11 @@
 name: PR Checks
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
   merge_group:
+
+permissions: {}
 
 jobs:
   verify:
@@ -15,4 +17,4 @@ jobs:
         id: verifier
         uses: konveyor/release-tools/cmd/verify-pr@main
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ github.token }}
