@@ -22,7 +22,7 @@ RUN \
   npm run dist
 
 # Runner image
-FROM registry.access.redhat.com/ubi10/nodejs-22-minimal:1795222786
+FROM registry.access.redhat.com/ubi10/nodejs-22-minimal:1796663418
 
 USER 1001
 
