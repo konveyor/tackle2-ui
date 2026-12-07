@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 
 import { DEFAULT_REFETCH_INTERVAL } from "@app/Constants";
+import { Proxy } from "@app/api/models";
 import { getProxies, updateProxy } from "@app/api/rest";
 
 const ProxiesTasksQueryKey = "proxies";
@@ -22,17 +23,17 @@ export const useFetchProxies = (
   };
 };
 
-export const useUpdateProxyMutation = (
-  onSuccess: () => void,
-  onError: (err: AxiosError) => void
-) => {
+export const useUpdateProxyMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: updateProxy,
-    onSuccess: () => {
-      onSuccess();
-      queryClient.invalidateQueries({ queryKey: [ProxiesTasksQueryKey] });
+    mutationFn: (proxies: Proxy[]) =>
+      Promise.allSettled(proxies.map(updateProxy)),
+    onSuccess: (results) => {
+      if (results.some(({ status }) => status === "fulfilled")) {
+        return queryClient.invalidateQueries({
+          queryKey: [ProxiesTasksQueryKey],
+        });
+      }
     },
-    onError: onError,
   });
 };

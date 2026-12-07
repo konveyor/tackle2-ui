@@ -1,15 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import * as React from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
-import {
-  Controller,
-  FieldValues,
-  FormState,
-  SubmitHandler,
-  useForm,
-  useWatch,
-} from "react-hook-form";
+import { Controller, FormState, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   ActionGroup,
@@ -62,6 +55,7 @@ export const ProxyForm: React.FC<ProxyFormProps> = ({
 }) => {
   const { t } = useTranslation();
   const { pushNotification } = React.useContext(NotificationsContext);
+  const [hasPartialSave, setHasPartialSave] = useState(false);
 
   const { identities } = useFetchIdentities();
 
@@ -113,111 +107,119 @@ export const ProxyForm: React.FC<ProxyFormProps> = ({
     ],
   });
 
-  const onProxySubmitComplete = () => {
+  const { mutateAsync: submitProxies } = useUpdateProxyMutation();
+
+  const httpValuesHaveUpdate = (values: ProxyFormValues, httpProxy: Proxy) => {
+    if (httpProxy.host === "" && values.isHttpProxyEnabled) {
+      return true;
+    }
+    return (
+      values.isHttpProxyEnabled !== httpProxy.enabled ||
+      values.excluded !== httpProxy.excluded.join() ||
+      values.httpHost !== httpProxy.host ||
+      values.httpIdentity !== (httpProxy.identity?.name ?? null) ||
+      parseInt(values.httpPort as string, 10) !== httpProxy.port
+    );
+  };
+
+  const httpsValuesHaveUpdate = (
+    values: ProxyFormValues,
+    httpsProxy: Proxy
+  ) => {
+    if (httpsProxy.host === "" && values.isHttpsProxyEnabled) {
+      return true;
+    }
+    return (
+      values.isHttpsProxyEnabled !== httpsProxy.enabled ||
+      values.excluded !== httpsProxy.excluded.join() ||
+      values.httpsHost !== httpsProxy.host ||
+      values.httpsIdentity !== (httpsProxy.identity?.name ?? null) ||
+      parseInt(values.httpsPort as string, 10) !== httpsProxy.port
+    );
+  };
+
+  const saveProxies = async (submittedValues: ProxyFormValues) => {
+    const updateHttp =
+      httpProxy && httpValuesHaveUpdate(submittedValues, httpProxy);
+    const updateHttps =
+      httpsProxy && httpsValuesHaveUpdate(submittedValues, httpsProxy);
+    if (!updateHttp && !updateHttps) {
+      setHasPartialSave(false);
+      return;
+    }
+
+    const updates: Proxy[] = [];
+    const excluded = submittedValues.excluded.split(",");
+    if (updateHttp) {
+      const identity = identities.find(
+        (i) => i.name === submittedValues.httpIdentity
+      );
+      updates.push({
+        kind: "http",
+        excluded,
+        host: submittedValues.httpHost,
+        port: parseInt(submittedValues.httpPort as string, 10),
+        enabled: submittedValues.isHttpProxyEnabled,
+        id: httpProxy.id,
+        ...(identity && { identity: { id: identity.id, name: identity.name } }),
+      });
+    }
+    if (updateHttps) {
+      const identity = identities.find(
+        (i) => i.name === submittedValues.httpsIdentity
+      );
+      updates.push({
+        kind: "https",
+        excluded,
+        host: submittedValues.httpsHost,
+        port: parseInt(submittedValues.httpsPort as string, 10),
+        enabled: submittedValues.isHttpsProxyEnabled,
+        id: httpsProxy.id,
+        ...(identity && { identity: { id: identity.id, name: identity.name } }),
+      });
+    }
+
+    const results = await submitProxies(updates);
+    let successes = 0;
+    for (const result of results) {
+      if (result.status === "fulfilled") {
+        successes++;
+      } else {
+        pushNotification({
+          title: getAxiosErrorMessage(result.reason as AxiosError),
+          variant: "danger",
+        });
+      }
+    }
+    if (successes !== results.length) {
+      // A partial save can change the server even if the draft returns to its old defaults.
+      if (successes > 0) {
+        setHasPartialSave(true);
+      }
+      return;
+    }
+
+    setHasPartialSave(false);
+    reset(submittedValues, {
+      keepValues: true,
+      keepErrors: true,
+      keepTouched: true,
+      keepFieldsRef: true,
+    });
     pushNotification({
-      title: t("toastr.success.save", {
-        type: t("terms.proxyConfig"),
-      }),
+      title: t("toastr.success.save", { type: t("terms.proxyConfig") }),
       variant: "success",
     });
-    reset(getValues());
   };
 
-  const onProxySubmitError = (error: AxiosError) => {
-    pushNotification({
-      title: getAxiosErrorMessage(error),
-      variant: "danger",
-    });
-  };
-
-  const { mutate: submitProxy, isLoading } = useUpdateProxyMutation(
-    onProxySubmitComplete,
-    onProxySubmitError
-  );
-
-  const httpValuesHaveUpdate = (values: ProxyFormValues, httpProxy?: Proxy) => {
-    if (httpProxy?.host === "" && values.isHttpProxyEnabled) {
-      return true;
-    }
-    return (
-      values.isHttpProxyEnabled !== httpProxy?.enabled ||
-      values.excluded !== httpProxy?.excluded.join() ||
-      values.httpHost !== httpProxy?.host ||
-      (values.httpIdentity !== null &&
-        values.httpIdentity !== httpProxy?.identity?.name) ||
-      (values.httpIdentity === null &&
-        values.httpIdentity !== httpProxy?.identity) ||
-      parseInt(values.httpPort as string, 10) !== httpProxy?.port
-    );
-  };
-
-  const httpsValuesHaveUpdate = (values: FieldValues, httpsProxy?: Proxy) => {
-    if (httpsProxy?.host === "" && values.isHttpsProxyEnabled) {
-      return true;
-    }
-    return (
-      values.isHttpsProxyEnabled !== httpsProxy?.enabled ||
-      values.excluded !== httpsProxy?.excluded.join() ||
-      values.httpsHost !== httpsProxy?.host ||
-      (values.httpsIdentity !== null &&
-        values.httpsIdentity !== httpsProxy?.identity?.name) ||
-      (values.httpsIdentity === null &&
-        values.httpsIdentity !== httpsProxy?.identity) ||
-      parseInt(values.httpsPort, 10) !== httpsProxy?.port
-    );
-  };
-
-  const onSubmit: SubmitHandler<ProxyFormValues> = (formValues) => {
-    const selectedHttpIdentity = identities.find(
-      (i) => i.name === formValues.httpIdentity
-    );
-    const selectedHttpsIdentity = identities.find(
-      (i) => i.name === formValues.httpsIdentity
-    );
-
-    const httpsPayload: Proxy = {
-      kind: "https",
-      excluded: formValues.excluded.split(","),
-      host: formValues.httpsHost,
-      port: parseInt(formValues?.httpsPort as string, 10),
-      enabled: formValues.isHttpsProxyEnabled,
-      id: httpsProxy?.id,
-      ...(formValues.httpsIdentity &&
-        selectedHttpsIdentity && {
-          identity: {
-            id: selectedHttpsIdentity?.id || 0,
-            name: selectedHttpsIdentity?.name || "",
-          },
-        }),
-    };
-
-    const httpPayload: Proxy = {
-      kind: "http",
-      excluded: formValues.excluded.split(","),
-      host: formValues.httpHost,
-      port: parseInt(formValues?.httpPort as string, 10),
-      enabled: formValues.isHttpProxyEnabled,
-      id: httpProxy?.id,
-      ...(formValues.httpIdentity &&
-        selectedHttpIdentity && {
-          identity: {
-            id: selectedHttpIdentity?.id || 0,
-            name: selectedHttpIdentity?.name || "",
-          },
-        }),
-    };
-
-    if (httpProxy && httpValuesHaveUpdate(formValues, httpProxy)) {
-      submitProxy(httpPayload);
-    }
-
-    if (httpsProxy && httpsValuesHaveUpdate(formValues, httpsProxy)) {
-      submitProxy(httpsPayload);
-    }
+  const onSubmit = (event: React.FormEvent) => {
+    // Capture the raw field values before validation (Yup casts ports to strings).
+    const submittedValues = getValues();
+    return handleSubmit(() => saveProxies(submittedValues))(event);
   };
 
   return (
-    <Form className={spacing.mMd} onSubmit={handleSubmit(onSubmit)}>
+    <Form className={spacing.mMd} onSubmit={onSubmit}>
       <Controller
         control={control}
         name="isHttpProxyEnabled"
@@ -412,8 +414,7 @@ export const ProxyForm: React.FC<ProxyFormProps> = ({
                 !isValid ||
                 isSubmitting ||
                 isValidating ||
-                isLoading ||
-                !isDirty
+                (!isDirty && !hasPartialSave)
               }
             >
               {httpProxy || httpsProxy ? "Save" : "Update"}
