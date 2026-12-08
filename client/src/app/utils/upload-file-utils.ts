@@ -13,12 +13,10 @@ export const buildSetOfTargetLabels = (
       (acc, file) => {
         const { allLabels } = parseRules(file);
         const fileTargetLabels =
-          allLabels?.map(
-            (label): TargetLabel => ({
-              name: getParsedLabel(label).labelValue,
-              label,
-            })
-          ) ?? [];
+          allLabels?.map((label): TargetLabel => ({
+            name: getParsedLabel(label).labelValue,
+            label,
+          })) ?? [];
         acc.push(...fileTargetLabels);
         return acc;
       },

@@ -27,9 +27,7 @@ import { UsersPage } from "./pages/user-management/users/users";
 const Review = lazy(() => import("./pages/review/review-page"));
 const AssessmentSettings = lazy(
   () =>
-    import(
-      "./pages/assessment-management/assessment-settings/assessment-settings-page"
-    )
+    import("./pages/assessment-management/assessment-settings/assessment-settings-page")
 );
 const Applications = lazy(() => import("./pages/applications"));
 const ManageImports = lazy(() => import("./pages/applications/manage-imports"));
@@ -67,9 +65,7 @@ const ViewArchetypes = lazy(
 );
 const AssessmentActions = lazy(
   () =>
-    import(
-      "./pages/assessment/components/assessment-actions/assessment-actions-page"
-    )
+    import("./pages/assessment/components/assessment-actions/assessment-actions-page")
 );
 const Archetypes = lazy(() => import("./pages/archetypes/archetypes-page"));
 const TargetProfilesPage = lazy(
@@ -78,9 +74,7 @@ const TargetProfilesPage = lazy(
 
 const AssessmentSummary = lazy(
   () =>
-    import(
-      "./pages/assessment/components/assessment-summary/assessment-summary-page"
-    )
+    import("./pages/assessment/components/assessment-summary/assessment-summary-page")
 );
 
 const TaskManager = lazy(() => import("./pages/tasks/tasks-page"));
