@@ -327,6 +327,8 @@
     "noTagsAvailable": "No tags available",
     "noTargetProfilesTitle": "No target profiles have been created",
     "noTargetProfilesDescription": "Manage target profiles on the archetype to get started.",
+    "analysisProfileNotUsedTitle": "No archetypes use this analysis profile",
+    "analysisProfileNotUsedDescription": "Select this analysis profile in a target profile of an archetype to see it here.",
     "noTargetProfilesCreate": "Create a new target profile to get started.",
     "unableToConnect": "Unable to connect",
     "noPlatformsCreatedTitle": "No platforms have been created",
