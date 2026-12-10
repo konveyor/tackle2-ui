@@ -11,6 +11,7 @@ import spacing from "@patternfly/react-styles/css/utilities/Spacing/spacing";
 import { Table, Tbody, Td, Th, Thead, Tr } from "@patternfly/react-table";
 
 import { AnalysisProfile } from "@app/api/models";
+import { StateError } from "@app/components/StateError";
 import { DrawerTabContent } from "@app/components/detail-drawer";
 import { useFetchArchetypes } from "@app/queries/archetypes";
 
@@ -24,7 +25,7 @@ export const TabArchetypes: React.FC<TabArchetypesProps> = ({
   analysisProfile,
 }) => {
   const { t } = useTranslation();
-  const { archetypes, isFetching } = useFetchArchetypes();
+  const { archetypes, isFetching, error } = useFetchArchetypes();
 
   const usage = React.useMemo(
     () => getAnalysisProfileUsage(archetypes, analysisProfile.id),
@@ -35,6 +36,14 @@ export const TabArchetypes: React.FC<TabArchetypesProps> = ({
     return (
       <Bullseye>
         <Spinner size="xl" />
+      </Bullseye>
+    );
+  }
+
+  if (error) {
+    return (
+      <Bullseye>
+        <StateError />
       </Bullseye>
     );
   }

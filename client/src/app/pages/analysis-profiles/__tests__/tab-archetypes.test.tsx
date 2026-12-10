@@ -8,8 +8,16 @@ jest.mock("@app/queries/archetypes", () => ({
   useFetchArchetypes: jest.fn(),
 }));
 
-const mockFetch = (archetypes: Archetype[], isFetching = false) =>
-  (useFetchArchetypes as jest.Mock).mockReturnValue({ archetypes, isFetching });
+const mockFetch = (
+  archetypes: Archetype[],
+  isFetching = false,
+  error: unknown = null
+) =>
+  (useFetchArchetypes as jest.Mock).mockReturnValue({
+    archetypes,
+    isFetching,
+    error,
+  });
 
 const profile = { id: 5, name: "scan-profile" } as never;
 
@@ -66,5 +74,16 @@ describe("TabArchetypes", () => {
     expect(
       screen.getByText("message.analysisProfileNotUsedTitle")
     ).toBeInTheDocument();
+  });
+
+  it("shows an error state instead of the empty state when the request fails", () => {
+    mockFetch([], false, new Error("boom"));
+
+    render(<TabArchetypes analysisProfile={profile} />);
+
+    expect(screen.getByText("message.unableToConnect")).toBeInTheDocument();
+    expect(
+      screen.queryByText("message.analysisProfileNotUsedTitle")
+    ).not.toBeInTheDocument();
   });
 });
