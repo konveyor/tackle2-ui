@@ -10,6 +10,7 @@ import {
 } from "@patternfly/react-core";
 import { MinusCircleIcon } from "@patternfly/react-icons";
 
+import { BooleanSelect } from "@app/components/BooleanSelect";
 import { EmptyTextMessage } from "@app/components/EmptyTextMessage";
 import { FilterSelectOptionProps } from "@app/components/FilterToolbar/FilterToolbar";
 import SimpleSelect from "@app/components/FilterToolbar/components/SimpleSelect";
@@ -38,7 +39,7 @@ export const ParameterFields = forwardRef<
   const rows = useWatch({ control, name }) as GeneratorParameter[] | undefined;
 
   const handleAddField = () =>
-    append({ name: "", type: "string", default: "" });
+    append({ name: "", type: "string", default: "", description: "" });
 
   useImperativeHandle(ref, () => ({
     addField: handleAddField,
@@ -113,21 +114,19 @@ export const ParameterFields = forwardRef<
                   label={t("terms.defaultValue")}
                   fieldId={`${name}-value-${index}`}
                   renderInput={({ field: { value, onChange } }) => (
-                    <SimpleSelect
-                      toggleId={`${name}-value-${index}`}
-                      toggleAriaLabel={t("terms.defaultValue")}
-                      value={value}
-                      options={[
-                        { value: "true", label: t("generatorParameters.true") },
-                        {
-                          value: "false",
-                          label: t("generatorParameters.false"),
-                        },
-                      ]}
-                      placeholderText={t("composed.selectOne", {
-                        what: t("terms.defaultValue").toLowerCase(),
-                      })}
-                      onSelect={(selection) => onChange(selection)}
+                    <BooleanSelect
+                      id={`${name}-value-${index}`}
+                      ariaLabel={t("terms.defaultValue")}
+                      value={
+                        value === "true"
+                          ? true
+                          : value === "false"
+                            ? false
+                            : undefined
+                      }
+                      onChange={(next) =>
+                        onChange(next === undefined ? "" : String(next))
+                      }
                     />
                   )}
                 />
@@ -152,6 +151,15 @@ export const ParameterFields = forwardRef<
                 </Tooltip>
               </Bullseye>
             </GridItem>
+            <GridItem span={11}>
+              <InputField
+                control={control}
+                name={`${name}.${index}.description`}
+                label={t("terms.description")}
+                fieldId={`${name}-description-${index}`}
+              />
+            </GridItem>
+            <GridItem span={1} />
           </Fragment>
         ))}
       </Grid>

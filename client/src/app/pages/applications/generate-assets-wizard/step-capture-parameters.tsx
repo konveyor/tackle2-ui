@@ -11,15 +11,23 @@ import {
   Panel,
   PanelMain,
   PanelMainBody,
+  Tooltip,
 } from "@patternfly/react-core";
+import { ExclamationTriangleIcon } from "@patternfly/react-icons";
 
 import { JsonDocument, JsonSchemaObject, TargetProfile } from "@app/api/models";
 import { HookFormPFGroupController } from "@app/components/HookFormPFFields";
 import { SchemaDefinedField } from "@app/components/schema-defined-fields";
 import { jsonSchemaToYupSchema } from "@app/components/schema-defined-fields/utils";
 import { useFetchGenerators } from "@app/queries/generators";
-import { combineSchemas, isSchemaEmpty } from "@app/utils/json-schema";
+import {
+  combineSchemas,
+  isSchemaEmpty,
+  schemaDefaults,
+} from "@app/utils/json-schema";
 import { wrapAsEvent } from "@app/utils/utils";
+
+import { buildParameterSections } from "./parameter-sections";
 
 export interface ParameterState {
   isValid: boolean;
@@ -62,7 +70,9 @@ const useParametersStateChangeHandler = (
   }, [onParametersChanged, parameterState]);
 };
 
-const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
+export const useGeneratorsForTargetProfile = (
+  targetProfile?: TargetProfile
+) => {
   const { generators: fetchedGenerators } = useFetchGenerators();
 
   const allGenerators = React.useMemo(
@@ -76,14 +86,34 @@ const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
   );
 
   const generators = React.useMemo(
-    () => allGenerators.filter((g) => Object.keys(g?.params ?? {}).length > 0),
+    () =>
+      allGenerators.filter(
+        (g) => Object.keys(g?.params?.properties ?? {}).length > 0
+      ),
     [allGenerators]
   );
 
-  return {
-    allGenerators,
-    generators,
-  };
+  return { generators };
+};
+
+/** Builds the warning-label icon for parameters declared by several generators. */
+export const buildSharedParameterLabelIcons = (
+  sharedKeys: Set<string>,
+  message: string
+): Record<string, React.ReactElement> => {
+  const icons: Record<string, React.ReactElement> = {};
+  sharedKeys.forEach((key) => {
+    icons[key] = (
+      <Tooltip content={message}>
+        <ExclamationTriangleIcon
+          tabIndex={0}
+          aria-label={message}
+          color="var(--pf-t--global--icon--color--status--warning--default)"
+        />
+      </Tooltip>
+    );
+  });
+  return icons;
 };
 
 export const CaptureParameters: React.FC<{
@@ -94,14 +124,31 @@ export const CaptureParameters: React.FC<{
   const { t } = useTranslation();
   const { generators } = useGeneratorsForTargetProfile(targetProfile);
   const schema = React.useMemo(() => {
-    return !generators
-      ? undefined
-      : combineSchemas(
-          generators
-            .filter((g) => Object.keys(g.params ?? {}).length > 0)
-            .map((g) => g.params as unknown as JsonSchemaObject) // TODO: Fix this with #2498
-        );
+    const schemas = generators
+      .map((g) => g.params)
+      .filter(
+        (params): params is JsonSchemaObject =>
+          Object.keys(params?.properties ?? {}).length > 0
+      );
+    return schemas.length === 0 ? undefined : combineSchemas(schemas);
   }, [generators]);
+
+  // Show one collapsible section per generator. A parameter declared by more
+  // than one generator is shown once, under the generator whose definition the
+  // combined schema kept, with a warning tooltip on the label.
+  const { sections, sharedKeys } = React.useMemo(
+    () => buildParameterSections(generators),
+    [generators]
+  );
+
+  const propertyLabelIcons = React.useMemo(
+    () =>
+      buildSharedParameterLabelIcons(
+        sharedKeys,
+        t("generateAssetsWizard.sharedParameterTooltip")
+      ),
+    [sharedKeys, t]
+  );
 
   const validationSchema = yup.object().shape({
     schema: yup.object().nullable(),
@@ -123,18 +170,27 @@ export const CaptureParameters: React.FC<{
     resolver: yupResolver(validationSchema),
     mode: "all",
   });
-  const { setValue, control } = form;
+  const { setValue, getValues, control } = form;
 
-  // Update form values when the combined schema changes
+  const defaults = React.useMemo(() => schemaDefaults(schema), [schema]);
+
+  // Seed the form whenever the combined schema changes (including when this
+  // step remounts): start with the schema defaults, then spread the form's
+  // current values so they win. Only keys missing from the form get a default,
+  // so navigating back to this step does not overwrite what was entered.
   React.useEffect(() => {
     if (schema) {
       setValue("schema", schema);
       setValue("parametersRequired", !isSchemaEmpty(schema));
+      setValue("parameters", {
+        ...defaults,
+        ...(getValues("parameters") ?? {}),
+      });
     } else {
       setValue("schema", undefined);
       setValue("parametersRequired", false);
     }
-  }, [schema, setValue]);
+  }, [schema, defaults, setValue, getValues]);
 
   useParametersStateChangeHandler(form, onParametersChanged);
 
@@ -182,9 +238,11 @@ export const CaptureParameters: React.FC<{
                   )}
                   fieldId="parameters"
                   renderInput={({ field: { value, name, onChange } }) => (
-                    // TODO: Verify this works with the combined schema with #2498
                     <SchemaDefinedField
                       id={name}
+                      sections={sections}
+                      propertyLabelIcons={propertyLabelIcons}
+                      booleanField="select"
                       jsonDocument={value ?? {}}
                       jsonSchema={schema}
                       onDocumentChanged={(newJsonDocument) => {

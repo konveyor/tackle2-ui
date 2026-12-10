@@ -1,6 +1,7 @@
 import * as React from "react";
 import { group } from "radash";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import {
   Button,
   Modal,
@@ -12,13 +13,14 @@ import {
   WizardStep,
 } from "@patternfly/react-core";
 
+import { Paths } from "@app/Paths";
 import { NotificationsContext } from "@app/components/NotificationsContext";
-import { universalComparator } from "@app/utils/utils";
+import { formatPath, universalComparator } from "@app/utils/utils";
 
 import { DecoratedApplication } from "../useDecoratedApplications";
 
 import { AdvancedOptions } from "./step-advanced-options";
-import { Results } from "./step-results";
+import { CaptureParameters } from "./step-capture-parameters";
 import { Review } from "./step-review";
 import { SelectTargetProfile } from "./step-select-target-profile";
 import { useStartApplicationAssetGeneration } from "./useStartApplicationAssetGeneration";
@@ -55,15 +57,8 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
   const { t } = useTranslation();
   const { pushNotification } = React.useContext(NotificationsContext);
   const { submitTasks } = useStartApplicationAssetGeneration();
-  const {
-    state,
-    setProfile,
-    // setParameters,
-    setAdvancedOptions,
-    setResults,
-    reset,
-  } = useWizardReducer();
-  const { results } = state;
+  const { state, setProfile, setParameters, setAdvancedOptions, reset } =
+    useWizardReducer();
 
   // TODO: Capture notReady when bulk generate assets is implemented
   const { ready = [] } = group([application].filter(Boolean), (app) =>
@@ -91,15 +86,26 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
       state.parameters.parameters,
       state.advancedOptions.renderTemplates
     );
-    setResults({ success, failure });
 
     if (success.length > 0) {
+      const taskIds = success
+        .map((result) => result.task.id)
+        .sort(universalComparator);
       pushNotification({
         title: t("generateAssetsWizard.toast.submittedOk"),
-        message: `Task IDs: ${success
-          .map((result) => result.task.id)
-          .sort(universalComparator)
-          .join(", ")}`,
+        message: (
+          <>
+            Task IDs:{" "}
+            {taskIds.map((taskId, index) => (
+              <React.Fragment key={taskId}>
+                {index > 0 && ", "}
+                <Link to={formatPath(Paths.taskDetails, { taskId })}>
+                  {taskId}
+                </Link>
+              </React.Fragment>
+            ))}
+          </>
+        ),
         variant: "info",
       });
     }
@@ -114,6 +120,8 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
         variant: "danger",
       });
     }
+
+    handleCancel();
   };
 
   if (ready.length === 0) {
@@ -167,7 +175,6 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
           />
         </WizardStep>
 
-        {/* TODO: Restore with #2498
         <WizardStep
           id="capture-parameters"
           name={t("generateAssetsWizard.captureParameters.stepTitle")}
@@ -183,11 +190,13 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
             initialParameters={state.parameters}
           />
         </WizardStep>
-        */}
 
         <WizardStep
           id="advanced-options"
           name={t("generateAssetsWizard.advancedOptions.stepTitle")}
+          // Changing the target profile resets parameters; keep later steps
+          // unreachable until the capture-parameters step revalidates them.
+          isDisabled={!state.parameters.isValid}
           footer={{
             nextButtonText: t("actions.next"),
             backButtonText: t("actions.back"),
@@ -203,27 +212,25 @@ const GenerateAssetsWizardInner: React.FC<IGenerateAssetsWizard> = ({
         <WizardStep
           id="review"
           name={t("generateAssetsWizard.review.stepTitle")}
+          // Parameters must be valid and the Advanced options step must have
+          // been visited since the last profile change, so a profile change
+          // cannot enable this step early.
+          isDisabled={
+            !state.parameters.isValid || !state.advancedOptionsVisited
+          }
           footer={{
-            nextButtonText: results
-              ? t("actions.close")
-              : t("actions.generateAssets"),
+            nextButtonText: t("actions.generateAssets"),
             backButtonText: t("actions.back"),
-            isNextDisabled: !state.isReady && !results,
-            isBackDisabled: !!results,
-            isCancelHidden: !!results,
-            onNext: results ? handleCancel : submitTasksAndSaveResults,
+            isNextDisabled: !state.isReady,
+            onNext: submitTasksAndSaveResults,
           }}
         >
-          {!results ? (
-            <Review
-              applications={ready}
-              targetProfile={state.profile!}
-              parameters={state.parameters}
-              advancedOptions={state.advancedOptions}
-            />
-          ) : (
-            <Results results={results} />
-          )}
+          <Review
+            applications={ready}
+            targetProfile={state.profile!}
+            parameters={state.parameters}
+            advancedOptions={state.advancedOptions}
+          />
         </WizardStep>
       </Wizard>
     </Modal>

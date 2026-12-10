@@ -72,8 +72,7 @@ describe("ParameterFields", () => {
     expect(screen.getByText("No parameters to display")).toBeInTheDocument();
   });
 
-  // Each parameter row renders a Name box, a Type dropdown, and a Default value box.
-  it("exposes name, type, and default value fields for each parameter row", () => {
+  it("exposes name, type, default value, and description fields for each parameter row", () => {
     render(
       <FormWrapper params={[{ name: "env", type: "string", default: "dev" }]} />
     );
@@ -82,6 +81,7 @@ describe("ParameterFields", () => {
       screen.getByRole("button", { name: "terms.type" })
     ).toBeInTheDocument();
     expect(document.getElementById("params-value-0")).toBeInTheDocument();
+    expect(document.getElementById("params-description-0")).toBeInTheDocument();
   });
 
   // A boolean default is a true/false select rather than a free-text box.
@@ -92,7 +92,9 @@ describe("ParameterFields", () => {
       />
     );
     const toggle = screen.getByRole("button", { name: "terms.defaultValue" });
-    expect(toggle).toHaveTextContent("generatorParameters.true");
+    expect(screen.getByRole("combobox")).toHaveValue(
+      "generatorParameters.true"
+    );
     fireEvent.click(toggle);
     expect(
       screen.getByRole("option", { name: "generatorParameters.true" })
@@ -130,10 +132,8 @@ describe("ParameterFields", () => {
     fireEvent.click(
       screen.getByRole("option", { name: "parameterType.boolean" })
     );
-    const defaultToggle = await screen.findByRole("button", {
-      name: "terms.defaultValue",
-    });
-    expect(defaultToggle).toHaveTextContent("composed.selectOne");
+    const defaultInput = await screen.findByRole("combobox");
+    expect(defaultInput).toHaveAttribute("placeholder", "composed.selectOne");
     expect(screen.queryByText("Invalid default")).not.toBeInTheDocument();
   });
 });
