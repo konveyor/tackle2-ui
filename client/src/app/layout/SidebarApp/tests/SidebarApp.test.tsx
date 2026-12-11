@@ -5,6 +5,12 @@ import { render, screen } from "@app/test-config/test-utils";
 
 import { SidebarApp } from "../SidebarApp";
 
+const mockHasSomeScopes = jest.fn();
+jest.mock("@app/auth", () => ({
+  ...jest.requireActual("@app/auth"),
+  useHasSomeScopes: (scopes: string[]) => mockHasSomeScopes(scopes),
+}));
+
 it.skip("Renders without crashing", () => {
   const wrapper = render(
     <Router>
@@ -27,6 +33,7 @@ describe("SidebarApp perspective on universal routes", () => {
 
   beforeEach(() => {
     window.sessionStorage.clear();
+    mockHasSomeScopes.mockReturnValue(true);
   });
 
   it("defaults to the Migration perspective", () => {
@@ -43,5 +50,16 @@ describe("SidebarApp perspective on universal routes", () => {
     // A fresh render stands in for a full page reload: only session storage survives.
     renderAt(UniversalPaths.tasks);
     expect(personaToggle()).toHaveTextContent("Administration");
+  });
+
+  it("falls back to Migration when the user has no admin scopes", () => {
+    window.sessionStorage.setItem(
+      "sidebar-last-persona",
+      JSON.stringify("ADMINISTRATION")
+    );
+    mockHasSomeScopes.mockReturnValue(false);
+
+    renderAt(UniversalPaths.tasks);
+    expect(personaToggle()).toHaveTextContent("Migration");
   });
 });

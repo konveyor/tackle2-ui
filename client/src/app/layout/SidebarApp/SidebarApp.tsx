@@ -58,6 +58,9 @@ export const SidebarApp: React.FC = () => {
     key: "sidebar-last-persona",
     defaultValue: undefined,
   });
+  // The stored value can outlive a sign-out, so it is only honored for
+  // users who can still see the Administration perspective.
+  const adminAccess = useHasSomeScopes(adminViewScopes);
   return (
     <Routes>
       {migrationRoutes.map(({ path }, index) => (
@@ -93,7 +96,7 @@ export const SidebarApp: React.FC = () => {
           path={path}
           key={index}
           element={
-            lastPersona === "ADMINISTRATION" ? (
+            lastPersona === "ADMINISTRATION" && adminAccess ? (
               <AdminSidebar setLastPersona={setLastPersona} />
             ) : (
               <MigrationSidebar setLastPersona={setLastPersona} />
