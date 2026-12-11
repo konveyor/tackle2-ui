@@ -26,9 +26,7 @@ export const DefaultLayout: React.FC<DefaultLayoutProps> = ({ children }) => {
       return;
     }
     const firstTabbableItem = drawerRef.current.querySelector("a, button") as
-      | HTMLAnchorElement
-      | HTMLButtonElement
-      | null;
+      HTMLAnchorElement | HTMLButtonElement | null;
     firstTabbableItem?.focus();
   };
 

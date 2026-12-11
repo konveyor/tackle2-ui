@@ -9,7 +9,7 @@
 #   - https://github.com/konveyor/tackle2-ui/pull/1781
 
 # Builder image
-FROM registry.access.redhat.com/ubi10/nodejs-22:1793858490 AS builder
+FROM registry.access.redhat.com/ubi10/nodejs-22:1796619378 AS builder
 
 USER 1001
 COPY --chown=1001 . .
@@ -22,12 +22,7 @@ RUN \
   npm run dist
 
 # Runner image
-FROM registry.access.redhat.com/ubi10/nodejs-22-minimal:1794201514
-
-# Add ps package to allow liveness probe for k8s cluster
-# Add tar package to allow copying files with kubectl scp
-USER 0
-RUN microdnf -y install tar procps-ng && microdnf clean all
+FROM registry.access.redhat.com/ubi10/nodejs-22-minimal:1796663418
 
 USER 1001
 

@@ -24,7 +24,11 @@ export const KebabDropdown: React.FC<IKebabDropdownProps> = ({
       popperProps={{ position: "right" }}
       isOpen={isOpen}
       onOpenChange={(isOpen) => setIsOpen(isOpen)}
-      onSelect={() => setIsOpen(false)}
+      onSelect={() => {
+        // Delay closing to allow DropdownItem onClick handlers to execute first
+        // This ensures callbacks like delete confirmation dialogs can be triggered
+        setTimeout(() => setIsOpen(false), 0);
+      }}
       shouldFocusToggleOnSelect
       toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
         <MenuToggle

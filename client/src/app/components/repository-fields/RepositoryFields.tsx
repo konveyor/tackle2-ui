@@ -23,8 +23,7 @@ import { isNotEmptyString } from "./model-utils";
  */
 type RepositoryFieldPath<TFormValues extends FieldValues> = {
   [K in FieldPath<TFormValues>]: FieldPathValue<TFormValues, K> extends
-    | Repository<RepositoryKind>
-    | undefined
+    Repository<RepositoryKind> | undefined
     ? K
     : never;
 }[FieldPath<TFormValues>];

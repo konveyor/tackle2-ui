@@ -694,7 +694,7 @@ export function verifySortAsc(
   cy.wrap(listToVerify).then((capturedList) => {
     const sortedList = unsortedList.slice().sort((a, b) =>
       a.toString().localeCompare(b.toString(), "en-us", {
-        numeric: !unsortedList.some(isNaN),
+        numeric: true,
       })
     );
     expect(capturedList).to.be.deep.equal(sortedList);
@@ -708,7 +708,7 @@ export function verifySortDesc(
   cy.wrap(listToVerify).then((capturedList) => {
     const reverseSortedList = unsortedList.slice().sort((a, b) =>
       b.toString().localeCompare(a.toString(), "en-us", {
-        numeric: !unsortedList.some(isNaN),
+        numeric: true,
       })
     );
     expect(capturedList).to.be.deep.equal(reverseSortedList);
