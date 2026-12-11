@@ -1,4 +1,4 @@
-import { FC, ReactNode, useEffect, useState } from "react";
+import { FC, ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   NavLink,
@@ -28,6 +28,7 @@ import {
 import { useHasSomeScopes } from "@app/auth";
 import { adminViewScopes } from "@app/auth/roles-to-scopes";
 import SimpleSelect from "@app/components/FilterToolbar/components/SimpleSelect";
+import { useSessionStorage } from "@app/hooks/useStorage";
 
 import "./SidebarApp.css";
 
@@ -49,7 +50,17 @@ const PersonaDefinition = {
 type PersonaType = keyof typeof PersonaDefinition;
 
 export const SidebarApp: React.FC = () => {
-  const [lastPersona, setLastPersona] = useState<PersonaType>();
+  // Persisted so that routes shared by several perspectives (e.g. tasks,
+  // tokens) keep the user's perspective across a full page reload.
+  const [lastPersona, setLastPersona] = useSessionStorage<
+    PersonaType | undefined
+  >({
+    key: "sidebar-last-persona",
+    defaultValue: undefined,
+  });
+  // The stored value can outlive a sign-out, so it is only honored for
+  // users who can still see the Administration perspective.
+  const adminAccess = useHasSomeScopes(adminViewScopes);
   return (
     <Routes>
       {migrationRoutes.map(({ path }, index) => (
@@ -85,7 +96,7 @@ export const SidebarApp: React.FC = () => {
           path={path}
           key={index}
           element={
-            lastPersona === "ADMINISTRATION" ? (
+            lastPersona === "ADMINISTRATION" && adminAccess ? (
               <AdminSidebar setLastPersona={setLastPersona} />
             ) : (
               <MigrationSidebar setLastPersona={setLastPersona} />
