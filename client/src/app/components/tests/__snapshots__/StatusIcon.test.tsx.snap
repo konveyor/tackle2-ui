@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`StatusIcon Renders without crashing 1`] = `
 {
@@ -8,9 +8,7 @@ exports[`StatusIcon Renders without crashing 1`] = `
       <div
         class="pf-v6-l-flex pf-m-space-items-sm pf-m-nowrap"
       >
-        <div
-          class=""
-        >
+        <div>
           <span
             class="pf-v6-c-icon"
           >
@@ -21,10 +19,17 @@ exports[`StatusIcon Renders without crashing 1`] = `
             </span>
           </span>
         </div>
-        <div
-          class=""
-        >
-          terms.notStarted
+        <div>
+          <span
+            class="pf-v6-c-truncate"
+            tabindex="0"
+          >
+            <span
+              class="pf-v6-c-truncate__start"
+            >
+              terms.notStarted
+            </span>
+          </span>
         </div>
       </div>
     </div>
@@ -33,9 +38,7 @@ exports[`StatusIcon Renders without crashing 1`] = `
     <div
       class="pf-v6-l-flex pf-m-space-items-sm pf-m-nowrap"
     >
-      <div
-        class=""
-      >
+      <div>
         <span
           class="pf-v6-c-icon"
         >
@@ -46,10 +49,17 @@ exports[`StatusIcon Renders without crashing 1`] = `
           </span>
         </span>
       </div>
-      <div
-        class=""
-      >
-        terms.notStarted
+      <div>
+        <span
+          class="pf-v6-c-truncate"
+          tabindex="0"
+        >
+          <span
+            class="pf-v6-c-truncate__start"
+          >
+            terms.notStarted
+          </span>
+        </span>
       </div>
     </div>
   </div>,

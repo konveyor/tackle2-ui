@@ -115,12 +115,7 @@ export interface Tag {
 
 // Application inventory
 export type ProposedAction =
-  | "rehost"
-  | "replatform"
-  | "refactor"
-  | "repurchase"
-  | "retire"
-  | "retain";
+  "rehost" | "replatform" | "refactor" | "repurchase" | "retire" | "retain";
 
 export type EffortEstimate = "small" | "medium" | "large" | "extra_large";
 
@@ -316,23 +311,26 @@ export interface Task<DataType> {
   attached?: TaskAttachment[];
 }
 
-export interface ApplicationManifestTask
-  extends Omit<Task<EmptyObject>, "application" | "platform"> {
+export interface ApplicationManifestTask extends Omit<
+  Task<EmptyObject>,
+  "application" | "platform"
+> {
   kind: "application-manifest";
   application: Ref;
 }
 
-export interface ApplicationAssetGenerationTask
-  extends Omit<Task<AssetGenerationTaskData>, "application" | "platform"> {
+export interface ApplicationAssetGenerationTask extends Omit<
+  Task<AssetGenerationTaskData>,
+  "application" | "platform"
+> {
   kind: "asset-generation";
   application: Ref;
 }
 
-export interface PlatformApplicationImportTask
-  extends Omit<
-    Task<PlatformApplicationImportTaskData>,
-    "application" | "platform"
-  > {
+export interface PlatformApplicationImportTask extends Omit<
+  Task<PlatformApplicationImportTaskData>,
+  "application" | "platform"
+> {
   kind: "application-import";
   platform: Ref;
 }
@@ -831,8 +829,10 @@ export interface InitialAssessment {
   archetype?: Ref;
   questionnaire: Ref;
 }
-export interface Assessment
-  extends Pick<Questionnaire, "thresholds" | "sections" | "riskMessages"> {
+export interface Assessment extends Pick<
+  Questionnaire,
+  "thresholds" | "sections" | "riskMessages"
+> {
   name: string;
   id: number;
   application?: Ref;
@@ -887,8 +887,7 @@ export interface AssessmentWithSectionOrder extends Assessment {
   sections: SectionWithQuestionOrder[];
 }
 
-export interface AssessmentWithArchetypeApplications
-  extends AssessmentWithSectionOrder {
+export interface AssessmentWithArchetypeApplications extends AssessmentWithSectionOrder {
   archetypeApplications: Ref[];
 }
 export enum StakeholderType {
@@ -917,7 +916,7 @@ export interface Generator {
   name: string;
   description?: string;
   repository?: Repository;
-  params?: JsonDocument;
+  params?: JsonSchemaObject;
   values?: JsonDocument;
   identity?: Ref;
   /** all profiles currently referencing this generator */ profiles?: Ref[];
@@ -941,6 +940,9 @@ export interface JsonSchemaObject {
 
   /** For type string, enum values */
   enum?: string[];
+
+  /** Default value used when the user does not supply one */
+  default?: string | number | boolean;
 
   /** For type number, minimum value */
   minimum?: number;

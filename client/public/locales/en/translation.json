@@ -87,6 +87,8 @@
     "addAll": "Add all",
     "removeSelected": "Remove selected",
     "removeAll": "Remove all",
+    "removeParameter": "Remove parameter",
+    "toggleParametersSection": "Toggle parameters section",
     "runAgain": "Run again"
   },
   "analysisProfiles": {
@@ -120,6 +122,7 @@
   },
   "composed": {
     "add": "Add {{what}}",
+    "addNew": "Add new {{what}}",
     "new": "New {{what}}",
     "applicationAssessment": "Application assessment",
     "applicationInventory": "Application inventory",
@@ -226,6 +229,7 @@
     "bearer": "Bearer Token (Jira)"
   },
   "message": {
+    "noParametersToDisplay": "No parameters to display",
     "affectedAppEffortTooltip": "This column shows the calculated effort for all incidents related to this file.",
     "applicationEffortTooltip": "This column shows the total application effort.",
     "appNotAssesedTitle": "Assessment has not been completed",
@@ -506,6 +510,7 @@
     "reportDownloadSetting": "Allow reports to be downloaded after running an analysis.",
     "date": "Date",
     "decision": "Decision",
+    "defaultValue": "Default value",
     "dependencies": "Dependencies",
     "dependencyName": "Dependency name",
     "dependentQuestion": "Conditional question",
@@ -596,6 +601,7 @@
     "platform": "Platform",
     "platformKind": "Type",
     "pod": "Pod",
+    "parameter": "Parameter",
     "parameters": "Parameters",
     "password": "Password",
     "path": "Path",
@@ -690,6 +696,7 @@
     "uploadYamlFile": "Upload your YAML file",
     "url": "URL",
     "user": "User",
+    "value": "Value",
     "values": "Values",
     "version": "Version",
     "workPriority": "Work priority",
@@ -1151,12 +1158,21 @@
       "removeDefaultMessage": "This credential will no longer be used as the default credential for {{typeString}} types."
     }
   },
+  "parameterType": {
+    "string": "String",
+    "number": "Number",
+    "boolean": "Boolean"
+  },
   "platformKind": {
     "cloudfoundry": {
       "label": "Cloud Foundry",
       "urlTooltip": "API URL to Cloud Foundry",
       "credentialTooltip": "Use credential of type source control"
     }
+  },
+  "generatorParameters": {
+    "true": "true",
+    "false": "false"
   },
   "agentic": {
     "agentRuns": {
@@ -1211,6 +1227,7 @@
       "waitingForSandbox": "waiting for the run to start ({{phase}})…",
       "waitingForSandboxReason": "waiting for the run to start ({{phase}}): {{detail}}",
       "waitingForAcp": "agent is starting — waiting for its ACP endpoint ({{detail}})…",
+      "stillWaiting": "{{detail}} · {{duration}} so far",
       "startingAcp": "waiting for the agent to accept connections…",
       "reconnectingToAgent": "connection dropped — reconnecting…",
       "waiting": "Waiting",
@@ -1218,8 +1235,6 @@
       "disconnectedShort": "Disconnected",
       "failedShort": "Connection failed",
       "session": "session {{sessionId}}",
-      "runAlreadyFinished": "Run already finished ({{phase}}) — chat unavailable.",
-      "finishedNoTranscript": "The live transcript is only available while the run is active. Results are on the target branch.",
       "runFinishedLive": "run finished ({{phase}}) — transcript is read-only",
       "disconnectedFromAgent": "Disconnected from the agent",
       "disconnectedBody": "The connection dropped repeatedly. The agent may be restarting — reconnect when it settles.",
@@ -1236,6 +1251,7 @@
       "askClosedElsewhere": "closed — timed out or answered elsewhere",
       "askDeclined": "declined — the agent was told no answer was given",
       "askHint": "The agent is waiting on this and cannot continue until someone answers (or the question times out).",
+      "jumpToLatest": "Jump to latest",
       "expand": "Expand the transcript to full screen",
       "collapse": "Exit full screen (Esc)",
       "viewer": "Viewer",
@@ -1265,6 +1281,8 @@
       "noOutputYet": "(no output yet)",
       "chatError": "Chat error",
       "plan": "Plan",
+      "planProgress": "{{done}} of {{total}}",
+      "planElapsed": "for {{duration}}",
       "permissionRequested": "Permission requested",
       "permissionRequestedFor": "Permission requested: {{title}}",
       "answered": "answered: {{choice}}",
@@ -1281,13 +1299,34 @@
       "usage": "Usage",
       "usageContext": "Context window: {{used}} of {{limit}} tokens ({{percent}}%)",
       "usageContextUnbounded": "Context window: {{used}} tokens",
+      "usageContextUnreported": "Context window: {{limit}} tokens. This provider does not report how much is in use.",
+      "usageChipContext": "{{used}} / {{limit}} context",
+      "usageChipUsed": "{{used}} context",
+      "usageChipLimit": "{{limit}} context",
+      "usageChipTurn": "turn {{turn}}",
+      "usageChipTurnOf": "turn {{turn}} of {{max}}",
+      "usageTurns": "Turn {{turn}}, as counted by the harness",
+      "usageTurnsOf": "Turn {{turn}} of a {{max}}-turn budget, as counted by the harness",
       "usageTokens": "Tokens: {{input}} in, {{output}} out",
-      "usageTurns_one": "{{count}} turn",
-      "usageTurns_other": "{{count}} turns",
-      "usageTurnsHint": "model responses so far — the count the run's maxTurns limit applies to",
       "usageCost": "Cost so far: {{amount}}",
       "harnessStep": "Harness: {{title}}",
-      "waitingForAcpCondition": "The run is {{phase}} but the controller reports no ACPReady condition; the console dials only on that signal (agentic-controller#160)."
+      "waitingForAcpCondition": "The run is {{phase}} but the controller reports no ACPReady condition; the console dials only on that signal (agentic-controller#160).",
+      "ending": "Finishing",
+      "endingSession": "the agent session ended — checking the run's status…",
+      "sessionEndedDivider": "the agent session ended — waiting for the final status…",
+      "sessionEndedTitle": "The agent session ended",
+      "sessionEndedBody": "The run's agent has stopped. Waiting for the controller to report its final status…",
+      "runFinishedTitle": "Run finished ({{phase}})",
+      "finishedTranscriptHint": "The live transcript is only available while the run is active.",
+      "finishedPushHint": "Any commits the agent made are on the target branch — a run that produced no commits pushes nothing, so the branch may not exist.",
+      "runFailedTitle": "The run failed",
+      "failureReasonUnknown": "The controller recorded no reason. Check the run's sandbox pod logs for details.",
+      "failureDetail": "Reported reason: {{reason}}",
+      "runFailedNoPushTitle": "The agent could not push to the repository",
+      "runFailedNoPushBody": "The run's final push was rejected: the application's repository has no source credential with write access attached, so the agent could read the code but could not push its branch. Nothing reached the target branch. Attach a credential with write access, then run the agent again.",
+      "manageCredentials": "Manage credentials",
+      "failureUsageTurns_one": "{{count}} turn used",
+      "failureUsageTurns_other": "{{count}} turns used"
     },
     "createRun": {
       "title": "Create run",
@@ -1327,6 +1366,10 @@
       "executionModeHelper": "Choose whether tool calls proceed automatically or wait for your approval.",
       "executionModeApproveWarningTitle": "Keep the run details page open to approve tool calls",
       "executionModeApproveWarningBody": "After creating the run, stay on its details page while it is running. If no viewer is connected to answer an approval request, the request is denied and the agent cannot continue that action.",
+      "askUser": "Let the agent ask you questions",
+      "askUserHelper": "Gives the agent a tool to pause mid-turn and ask a question in the run's session panel. Off by default.",
+      "askUserWarningTitle": "Keep the run details page open to answer the agent's questions",
+      "askUserWarningBody": "The agent will not guess an answer on your behalf. If nobody answers a question before it times out, the run fails. Turn this on only for a run you will be watching.",
       "createdRunMissingName": "Shim returned a created run without metadata.name",
       "instructionsPlaceholder": "Task-specific instructions, composed with the agent's standing prompt",
       "mustBeNumber": "must be a number",
@@ -1343,7 +1386,15 @@
       "collectionSkills_other": "{{count}} skills",
       "collectionEnumerated": "enumerated image",
       "rerunTitle": "Run again: {{name}}",
-      "prefillAgentMissing": "The earlier run's agent \"{{name}}\" no longer exists — pick another agent."
+      "prefillAgentMissing": "The earlier run's agent \"{{name}}\" no longer exists — pick another agent.",
+      "credentialResolvedApplication": "This run will push as <strong>{{name}}</strong> — the source credential attached to this application.",
+      "credentialResolvedDefault": "This run will push as <strong>{{name}}</strong> — the default source credential. Nothing is attached to this application, so the default is what the harness falls back to.",
+      "credentialMissingTitle": "{{name}} has no source credential — this run will not be able to push",
+      "credentialMissingBody": "No source credential is attached to this application, and no credential is marked as the source default. The agent can read the repository and do its work, but the final push is denied and the run fails at the very end. Create a source credential in <admin>Administration › Credentials</admin>, then attach it to this application with its <apps>Manage credentials</apps> action.",
+      "credentialUnattachedTitle_one": "Credential <strong>{{names}}</strong> exists but is not attached to {{name}}",
+      "credentialUnattachedTitle_other": "Source credentials exist (<strong>{{names}}</strong>) but none is attached to {{name}}",
+      "credentialUnattachedBody_one": "The harness uses the credential attached to the application, or failing that the one marked as the source default — this credential is neither, so the agent can read the repository but will not be able to push its branch. Attach it with the application's <apps>Manage credentials</apps> action, or mark it as the default in <admin>Administration › Credentials</admin>.",
+      "credentialUnattachedBody_other": "The harness uses the credential attached to the application, or failing that the one marked as the source default — none of these is either, so the agent can read the repository but will not be able to push its branch. Attach one with the application's <apps>Manage credentials</apps> action, or mark one as the default in <admin>Administration › Credentials</admin>."
     },
     "agents": {
       "createAgent": "Create agent",
@@ -1353,6 +1404,8 @@
       "params": "Params",
       "ready": "Ready",
       "editAgentTitle": "Edit agent: {{name}}",
+      "viewAgentTitle": "Agent: {{name}}",
+      "operatorManagedTitle": "Managed by the operator",
       "nameHelper": "DNS-1123 subdomain: lowercase alphanumeric, hyphens, dots",
       "customImagePlaceholder": "quay.io/org/image:tag",
       "prompt": "Prompt",
@@ -1373,6 +1426,7 @@
       "paramFieldAriaLabel": "Parameter {{row}} {{field}}",
       "removeParameterNamed": "Remove parameter {{name}}"
     },
+    "operatorManagedTooltip": "This default is managed by the operator, which reverts any change. Create your own copy to customize it.",
     "emptyStateSeedHint": "Default agents, skills, and workflows are seeded on the cluster by an administrator.",
     "workflows": {
       "createWorkflow": "Create workflow",
@@ -1382,6 +1436,8 @@
       "ready": "Ready",
       "zeroStages": "0 stages",
       "editWorkflowTitle": "Edit workflow: {{name}}",
+      "viewWorkflowTitle": "Workflow: {{name}}",
+      "operatorManagedTitle": "Managed by the operator",
       "createFailed": "Create failed",
       "updateFailed": "Update failed",
       "nameHelper": "Lowercase alphanumeric, dots, and hyphens (e.g. my-migration-workflow)",
@@ -1404,6 +1460,16 @@
     },
     "workflowRuns": {
       "create": "Create workflow run",
+      "deleteSelected": "Delete selected",
+      "deleteFinishedWithCount": "Delete finished ({{count}})",
+      "deleteTitle_one": "Delete {{count}} workflow run?",
+      "deleteTitle_other": "Delete {{count}} workflow runs?",
+      "deleteMessage_one": "Deleting this workflow run also removes its stage agent runs and their owned sandboxes, pods, ConfigMaps, and Secrets.",
+      "deleteMessage_other": "Deleting these {{count}} workflow runs also removes their stage agent runs and their owned sandboxes, pods, ConfigMaps, and Secrets.",
+      "activeDeleteWarning_one": "{{count}} selected run is still active and will be stopped.",
+      "activeDeleteWarning_other": "{{count}} selected runs are still active and will be stopped.",
+      "deleteSuccess_one": "{{count}} workflow run was successfully deleted.",
+      "deleteSuccess_other": "{{count}} workflow runs were successfully deleted.",
       "emptyTitle": "No workflow runs",
       "emptyBody": "Workflow runs execute the stages of a workflow in order, each as its own agent run. Create a workflow run to get started.",
       "loadingRun": "Loading workflow run",
@@ -1453,7 +1519,8 @@
       "paramNotDeclared_one": "not declared by stage {{stages}} — cannot be set on a workflow run (params forward to every stage)",
       "paramNotDeclared_other": "not declared by stages {{stages}} — cannot be set on a workflow run (params forward to every stage)",
       "rerunTitle": "Run again: {{name}}",
-      "prefillWorkflowMissing": "The earlier run's workflow \"{{name}}\" no longer exists — pick another workflow."
+      "prefillWorkflowMissing": "The earlier run's workflow \"{{name}}\" no longer exists — pick another workflow.",
+      "autoModeViewerNote": "Connected to the active {{stage}} stage. Tool calls are approved automatically in auto mode."
     },
     "skills": {
       "createSkillCard": "Create skill card",

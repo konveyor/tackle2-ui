@@ -60,6 +60,13 @@ export interface ExecutionLimits {
 
 export interface ExecutionSpec extends ExecutionLimits {
   mode?: ExecutionMode;
+  /**
+   * Gives the agent the ask_user tool: it may stop mid-turn and put a
+   * question to the viewers attached to the run (agentic-controller ADR
+   * 0017, #242). An unanswered question fails the run, so this is off by
+   * default and should be set only for a run somebody will be watching.
+   */
+  askUser?: boolean;
 }
 
 export interface GitConfig {
@@ -190,6 +197,15 @@ export interface AgentResource {
  * ever exists.
  */
 export const MANAGED_LABEL = "konveyor.io/managed";
+
+/**
+ * Marker the operator's curated defaults carry (set at the source in
+ * agentic-controller config/defaults/). The operator re-applies those objects
+ * with a forced server-side apply on every reconcile and prunes by this
+ * label, so an edit made here reverts and a delete is re-created.
+ */
+export const MANAGED_BY_LABEL = "app.kubernetes.io/managed-by";
+export const OPERATOR_DEFAULTS_MANAGER = "agentic-controller-defaults";
 
 /** Stamped on runs at create so per-application views are a label selector. */
 export const APPLICATION_LABEL = "konveyor.io/application";
@@ -409,10 +425,7 @@ export interface AgentWorkflow {
 // ------------------------------------------------------- AgentWorkflowRun
 
 export type AgentWorkflowRunPhase =
-  | "Pending"
-  | "Running"
-  | "Succeeded"
-  | "Failed";
+  "Pending" | "Running" | "Succeeded" | "Failed";
 
 export interface AgentWorkflowRunStageStatus {
   name: string;
@@ -519,6 +532,8 @@ export interface CreateRunInput {
   gateway?: string;
   /** Invocation supervision mode; defaults to auto in the controller. */
   mode?: ExecutionMode;
+  /** Let the agent ask the viewer questions (spec.execution.askUser). */
+  askUser?: boolean;
 }
 
 export interface CreateWorkflowRunInput {

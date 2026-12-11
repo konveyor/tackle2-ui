@@ -15,8 +15,7 @@ interface AutocompleteOptionProps extends BaseOptionProps {
 
 // Helper type for use in the hook and components
 export type AnyAutocompleteOptionProps =
-  | GroupedAutocompleteOptionProps
-  | AutocompleteOptionProps;
+  GroupedAutocompleteOptionProps | AutocompleteOptionProps;
 
 // Function to get the unique identifier from either type
 export const getUniqueId = (

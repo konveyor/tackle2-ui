@@ -76,7 +76,14 @@ export const createAgentRun = (input: CreateRunInput): Promise<AgentRun> =>
           ? { instructions: input.instructions }
           : {}),
         ...(input.gateway ? { gateway: input.gateway } : {}),
-        ...(input.mode ? { execution: { mode: input.mode } } : {}),
+        ...(input.mode || input.askUser
+          ? {
+              execution: {
+                ...(input.mode ? { mode: input.mode } : {}),
+                ...(input.askUser ? { askUser: true } : {}),
+              },
+            }
+          : {}),
         ...appContextEnv(input.applicationRef, input.targetBranch),
       },
     })
@@ -260,6 +267,11 @@ export const getWorkflowRun = (name: string): Promise<AgentWorkflowRun> =>
   axios
     .get<AgentWorkflowRun>(`${WORKFLOW_RUNS}/${encodeURIComponent(name)}`)
     .then(({ data }) => data);
+
+export const deleteWorkflowRun = (name: string): Promise<void> =>
+  axios
+    .delete(`${WORKFLOW_RUNS}/${encodeURIComponent(name)}`)
+    .then(() => undefined);
 
 // AgentWorkflowRun["spec"] in contract.ts has neither `targetBranch` nor
 // `instructions` (only workflowRef/gateway/params/env/envFrom) — per the
