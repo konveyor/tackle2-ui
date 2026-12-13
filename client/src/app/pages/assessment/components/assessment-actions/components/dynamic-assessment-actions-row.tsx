@@ -84,10 +84,10 @@ const DynamicAssessmentActionsRow: FunctionComponent<
   const determineAction = useCallback(() => {
     if (!assessment) {
       return AssessmentAction.Take;
-    } else if (assessment.status === "started") {
-      return AssessmentAction.Continue;
-    } else {
+    } else if (assessment.status === "complete") {
       return AssessmentAction.Retake;
+    } else {
+      return AssessmentAction.Continue;
     }
   }, [assessment]);
 
