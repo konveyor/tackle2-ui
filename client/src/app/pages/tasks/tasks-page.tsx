@@ -1,7 +1,7 @@
 import { type FC, type ReactNode } from "react";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   Content,
   PageSection,

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import * as React from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import {
   Breadcrumb,
   BreadcrumbItem,

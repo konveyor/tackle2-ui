@@ -1,7 +1,7 @@
 import { FC, useCallback, useState } from "react";
 import { AxiosError } from "axios";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import {
   Button,
   ButtonVariant,

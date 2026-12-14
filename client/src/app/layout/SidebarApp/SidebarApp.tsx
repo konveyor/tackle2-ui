@@ -1,12 +1,6 @@
 import { FC, ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  NavLink,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 import {
   Nav,
   NavExpandable,

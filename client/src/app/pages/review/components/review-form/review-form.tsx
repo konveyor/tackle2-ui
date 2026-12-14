@@ -2,7 +2,7 @@ import * as React from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FieldErrors, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { mixed, number, object, string } from "yup";
 import {
   ActionGroup,

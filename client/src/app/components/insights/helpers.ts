@@ -1,4 +1,4 @@
-import type { Location } from "react-router-dom";
+import type { Location } from "react-router";
 
 import { TablePersistenceKeyPrefix } from "@app/Constants";
 import { Paths } from "@app/Paths";

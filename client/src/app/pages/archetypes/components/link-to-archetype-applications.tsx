@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Content } from "@patternfly/react-core";
 
 import { Paths } from "@app/Paths";
