@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 
 import "./questionnaire-page.css";
 import QuestionnaireSummary, {
@@ -7,12 +7,8 @@ import QuestionnaireSummary, {
 } from "@app/components/questionnaire-summary/questionnaire-summary";
 import { useFetchQuestionnaireById } from "@app/queries/questionnaires";
 
-interface QuestionnairePageParams {
-  questionnaireId: string;
-}
-
 const QuestionnairePage: React.FC = () => {
-  const { questionnaireId } = useParams<QuestionnairePageParams>();
+  const { questionnaireId } = useParams<"questionnaireId">();
 
   const {
     questionnaire,
