@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 const useIsArchetype = () => useLocation().pathname.includes("/archetypes/");
 

@@ -1,4 +1,4 @@
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 
 import { fireEvent, render, screen, within } from "@app/test-config/test-utils";
 

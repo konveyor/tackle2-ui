@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   Content,
   Divider,

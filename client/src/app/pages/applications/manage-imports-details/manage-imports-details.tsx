@@ -1,7 +1,7 @@
 import * as React from "react";
 import { saveAs } from "file-saver";
 import { useTranslation } from "react-i18next";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router";
 import {
   Button,
   ButtonVariant,

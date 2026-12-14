@@ -18,7 +18,7 @@ Our project utilizes [Hooks](https://reactjs.org/docs/hooks-intro.html) wherever
 
 ### Routing
 
-- The client uses React Router 6. Define routes with `Routes` and `Route`'s `element` prop; use `Navigate` for redirects and `useNavigate` for imperative navigation.
+- The client uses React Router 7 in Declarative Mode. Define routes with `Routes` and `Route`'s `element` prop; use `Navigate` for redirects and `useNavigate` for imperative navigation.
 - Route access checks remain in `RouteWrapper`, which waits for the auth session to load before checking scopes.
 - A route that renders descendant `Routes` needs a trailing `/*`, as with the Controls page.
 - Sidebar active styling belongs on PatternFly's `NavItem.isActive`.

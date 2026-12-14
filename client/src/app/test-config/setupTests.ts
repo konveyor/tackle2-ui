@@ -1,4 +1,6 @@
 // init @testing-library
+import { TextEncoder } from "node:util";
+
 import type { ReactNode } from "react";
 import "@testing-library/jest-dom";
 import { configure } from "@testing-library/react";
@@ -8,6 +10,9 @@ import { server } from "@mocks/server";
 // initialize libraries like is done in ../../index.tsx
 import "@app/dayjs";
 import "@app/yup";
+
+// React Router initializes a TextEncoder when the module loads; jsdom lacks it.
+globalThis.TextEncoder = TextEncoder;
 
 configure({ reactStrictMode: true });
 
@@ -53,8 +58,8 @@ jest.mock("react-oidc-context", () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
 }));
 
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
   useLocation: () => ({
     pathname: "localhost:3000/example/path",
   }),
