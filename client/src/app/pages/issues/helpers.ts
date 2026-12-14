@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { Location, To } from "react-router-dom";
+import type { Location, To } from "react-router";
 
 import { TablePersistenceKeyPrefix } from "@app/Constants";
 import { Paths } from "@app/Paths";

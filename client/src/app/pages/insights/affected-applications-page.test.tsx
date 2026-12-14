@@ -1,5 +1,5 @@
 import { rest } from "msw";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
 import { render, screen, waitFor } from "@app/test-config/test-utils";
@@ -7,7 +7,7 @@ import { server } from "@mocks/server";
 
 import { AffectedApplicationsPage } from "./affected-applications-page";
 
-jest.mock("react-router-dom", () => jest.requireActual("react-router-dom"));
+jest.mock("react-router", () => jest.requireActual("react-router"));
 jest.mock("react-markdown", () => () => null);
 jest.mock("@app/components/code-snip-viewer", () => ({
   IncidentCodeSnipViewer: () => null,

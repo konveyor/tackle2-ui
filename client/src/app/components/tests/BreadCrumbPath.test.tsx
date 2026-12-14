@@ -1,12 +1,12 @@
-import { BrowserRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router } from "react-router";
 
 import { fireEvent, render, screen } from "@app/test-config/test-utils";
 
 import { BreadCrumbPath } from "../BreadCrumbPath";
 
 describe("BreadCrumbPath", () => {
-  it("Renders without crashing", () => {
-    const wrapper = render(
+  it("links ancestor breadcrumbs but not the current page", () => {
+    render(
       <Router>
         <BreadCrumbPath
           breadcrumbs={[
@@ -19,14 +19,25 @@ describe("BreadCrumbPath", () => {
               path: "/second",
             },
             {
-              title: "thrid",
-              path: "/thrid",
+              title: "third",
+              path: "/third",
             },
           ]}
         />
       </Router>
     );
-    expect(wrapper).toMatchSnapshot();
+    expect(screen.getByRole("link", { name: "first" })).toHaveAttribute(
+      "href",
+      "/first"
+    );
+    expect(screen.getByRole("link", { name: "second" })).toHaveAttribute(
+      "href",
+      "/second"
+    );
+    expect(screen.getByText("third")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "third" })
+    ).not.toBeInTheDocument();
   });
 
   it("Given a function path, should callback", () => {

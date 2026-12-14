@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router";
 
 import { Paths } from "@app/Paths";
 import { TaskDetailsBase } from "@app/pages/tasks/TaskDetailsBase";

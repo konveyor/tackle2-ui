@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { rest } from "msw";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 
 import {
   fireEvent,

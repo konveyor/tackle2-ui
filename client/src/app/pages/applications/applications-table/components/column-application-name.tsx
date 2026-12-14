@@ -2,7 +2,7 @@ import "./column-application-name.css";
 
 import * as React from "react";
 import dayjs from "dayjs";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   Alert,
   Icon,
