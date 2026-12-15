@@ -35,7 +35,7 @@
     "@tanstack/react-query-devtools": "^4.44.0",
     "classnames": "^2.5.1",
     "dayjs": "^1.11.23",
-    "fast-xml-parser": "^5.11.0",
+    "fast-xml-parser": "^5.12.1",
     "file-saver": "^2.0.5",
     "git-url-parse": "^16.1.0",
     "i18next": "^26.4.0",
