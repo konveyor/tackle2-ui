@@ -5,7 +5,6 @@
   "license": "Apache-2.0",
   "private": true,
   "scripts": {
-    "analyze": "source-map-explorer 'dist/static/js/*.js'",
     "clean": "rimraf ./dist ./coverage",
     "prebuild": "npm run clean && npm run tsc -- --noEmit",
     "build": "NODE_ENV=production webpack --config ./config/webpack.prod.ts",
@@ -94,7 +93,6 @@
     "raw-loader": "^4.0.2",
     "react-refresh": "^0.18.0",
     "react-refresh-typescript": "^2.0.12",
-    "source-map-explorer": "^2.5.3",
     "style-loader": "^4.0.0",
     "terser-webpack-plugin": "^5.3.14",
     "ts-loader": "^9.5.4",
