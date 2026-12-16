@@ -6,11 +6,14 @@ import * as yup from "yup";
 import {
   Alert,
   AlertVariant,
+  Bullseye,
+  Button,
   Content,
   Form,
   Panel,
   PanelMain,
   PanelMainBody,
+  Spinner,
   Tooltip,
 } from "@patternfly/react-core";
 import { ExclamationTriangleIcon } from "@patternfly/react-icons";
@@ -43,7 +46,8 @@ interface ParametersFormValues {
 
 const useParametersStateChangeHandler = (
   form: UseFormReturn<ParametersFormValues>,
-  onParametersChanged: (parameterState: ParameterState) => void
+  onParametersChanged: (parameterState: ParameterState) => void,
+  generatorsResolved: boolean
 ) => {
   const {
     control,
@@ -61,9 +65,11 @@ const useParametersStateChangeHandler = (
       parametersRequired,
       schema,
       parameters,
-      isValid: parametersRequired ? isValid : true,
+      // Until the profile's generators resolve there is no schema to validate
+      // against, so the step must stay blocked.
+      isValid: generatorsResolved && (parametersRequired ? isValid : true),
     };
-  }, [watchedValues, isValid]);
+  }, [watchedValues, isValid, generatorsResolved]);
 
   React.useEffect(() => {
     onParametersChanged(parameterState);
@@ -73,7 +79,14 @@ const useParametersStateChangeHandler = (
 export const useGeneratorsForTargetProfile = (
   targetProfile?: TargetProfile
 ) => {
-  const { generators: fetchedGenerators } = useFetchGenerators();
+  const {
+    generators: fetchedGenerators,
+    isSuccess,
+    fetchError,
+    refetch,
+    // Polling off for the wizard: the generators rarely change mid-flow, and a
+    // settled error must stay visible so the user can reach the Retry action.
+  } = useFetchGenerators(false);
 
   const allGenerators = React.useMemo(
     () =>
@@ -93,7 +106,7 @@ export const useGeneratorsForTargetProfile = (
     [allGenerators]
   );
 
-  return { generators };
+  return { generators, isSuccess, fetchError, refetch };
 };
 
 /** Builds the warning-label icon for parameters declared by several generators. */
@@ -122,7 +135,8 @@ export const CaptureParameters: React.FC<{
   initialParameters?: ParameterState;
 }> = ({ targetProfile, onParametersChanged, initialParameters }) => {
   const { t } = useTranslation();
-  const { generators } = useGeneratorsForTargetProfile(targetProfile);
+  const { generators, isSuccess, fetchError, refetch } =
+    useGeneratorsForTargetProfile(targetProfile);
   const schema = React.useMemo(() => {
     const schemas = generators
       .map((g) => g.params)
@@ -179,6 +193,14 @@ export const CaptureParameters: React.FC<{
   // current values so they win. Only keys missing from the form get a default,
   // so navigating back to this step does not overwrite what was entered.
   React.useEffect(() => {
+    if (!isSuccess) {
+      // The generators are still loading or the lookup failed. There is no
+      // schema to validate against, so clear it; the state handler keeps the
+      // step blocked until the generators resolve.
+      setValue("schema", undefined);
+      setValue("parametersRequired", false);
+      return;
+    }
     if (schema) {
       setValue("schema", schema);
       setValue("parametersRequired", !isSchemaEmpty(schema));
@@ -190,9 +212,9 @@ export const CaptureParameters: React.FC<{
       setValue("schema", undefined);
       setValue("parametersRequired", false);
     }
-  }, [schema, defaults, setValue, getValues]);
+  }, [isSuccess, schema, defaults, setValue, getValues]);
 
-  useParametersStateChangeHandler(form, onParametersChanged);
+  useParametersStateChangeHandler(form, onParametersChanged, isSuccess);
 
   return (
     <>
@@ -202,12 +224,14 @@ export const CaptureParameters: React.FC<{
         </Content>
 
         {targetProfile ? (
-          <Content component="p">
-            {t("generateAssetsWizard.captureParameters.description", {
-              count: generators.length,
-              name: targetProfile?.name ?? "",
-            })}
-          </Content>
+          isSuccess ? (
+            <Content component="p">
+              {t("generateAssetsWizard.captureParameters.description", {
+                count: generators.length,
+                name: targetProfile?.name ?? "",
+              })}
+            </Content>
+          ) : null
         ) : (
           <Alert
             variant={AlertVariant.danger}
@@ -221,7 +245,29 @@ export const CaptureParameters: React.FC<{
       <Panel>
         <PanelMain>
           <PanelMainBody>
-            {isSchemaEmpty(schema) ? (
+            {targetProfile && !isSuccess ? (
+              fetchError ? (
+                <Alert
+                  variant={AlertVariant.danger}
+                  title={t(
+                    "generateAssetsWizard.captureParameters.generatorsFetchError"
+                  )}
+                  actionLinks={
+                    <Button variant="link" onClick={() => refetch()}>
+                      {t("generateAssetsWizard.captureParameters.retry")}
+                    </Button>
+                  }
+                />
+              ) : (
+                <Bullseye>
+                  <Spinner
+                    aria-label={t(
+                      "generateAssetsWizard.captureParameters.generatorsLoading"
+                    )}
+                  />
+                </Bullseye>
+              )
+            ) : isSchemaEmpty(schema) ? (
               <Alert
                 variant={AlertVariant.info}
                 title={t(

@@ -1106,6 +1106,9 @@
       "description_other": "The selected target profile {{name}} includes {{count}} generators that require user input.",
       "noTargetProfileSelected": "No target profile selected.  Please select a target profile to continue.",
       "noParametersRequired": "No user input parameters are required for this target profile.",
+      "generatorsLoading": "Loading the generators for the selected target profile",
+      "generatorsFetchError": "Failed to load the generators for the selected target profile.",
+      "retry": "Retry",
       "parametersLabel": "Parameters"
     },
     "advancedOptions": {
