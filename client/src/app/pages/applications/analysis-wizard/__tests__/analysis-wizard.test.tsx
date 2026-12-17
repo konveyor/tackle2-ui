@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { render, screen, waitFor } from "@app/test-config/test-utils";
 import { server } from "@mocks/server";
@@ -57,9 +57,9 @@ describe("<AnalysisWizard />", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     server.use(
-      rest.get("/hub/identities", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/archetypes", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/analysis/profiles", (_, res, ctx) => res(ctx.json([])))
+      http.get("/hub/identities", () => HttpResponse.json([])),
+      http.get("/hub/archetypes", () => HttpResponse.json([])),
+      http.get("/hub/analysis/profiles", () => HttpResponse.json([]))
     );
   });
 
@@ -283,8 +283,8 @@ describe("<AnalysisWizard />", () => {
   describe("Profile mode flow", () => {
     it("shows profile selection when profile mode is selected", async () => {
       server.use(
-        rest.get("/hub/analysis/profiles", (_, res, ctx) =>
-          res(ctx.json([mockAnalysisProfile]))
+        http.get("/hub/analysis/profiles", () =>
+          HttpResponse.json([mockAnalysisProfile])
         )
       );
 
@@ -315,7 +315,7 @@ describe("<AnalysisWizard />", () => {
 
     it("shows empty state when no profiles are available", async () => {
       server.use(
-        rest.get("/hub/analysis/profiles", (_, res, ctx) => res(ctx.json([])))
+        http.get("/hub/analysis/profiles", () => HttpResponse.json([]))
       );
 
       render(
@@ -343,8 +343,8 @@ describe("<AnalysisWizard />", () => {
 
     it("disables Next button when profile mode is selected but no profile is chosen", async () => {
       server.use(
-        rest.get("/hub/analysis/profiles", (_, res, ctx) =>
-          res(ctx.json([mockAnalysisProfile]))
+        http.get("/hub/analysis/profiles", () =>
+          HttpResponse.json([mockAnalysisProfile])
         )
       );
 
@@ -371,8 +371,8 @@ describe("<AnalysisWizard />", () => {
 
     it("enables Next button when a profile is selected", async () => {
       server.use(
-        rest.get("/hub/analysis/profiles", (_, res, ctx) =>
-          res(ctx.json([mockAnalysisProfile]))
+        http.get("/hub/analysis/profiles", () =>
+          HttpResponse.json([mockAnalysisProfile])
         )
       );
 
@@ -412,8 +412,8 @@ describe("<AnalysisWizard />", () => {
 
     it("switches back to manual mode and hides profile selection", async () => {
       server.use(
-        rest.get("/hub/analysis/profiles", (_, res, ctx) =>
-          res(ctx.json([mockAnalysisProfile]))
+        http.get("/hub/analysis/profiles", () =>
+          HttpResponse.json([mockAnalysisProfile])
         )
       );
 

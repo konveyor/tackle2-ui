@@ -71,14 +71,14 @@ afterAll(() => server.close());
 
 // Uncomment the following to see request logging in the console:
 
-// server.events.on("request:start", (req) => {
-//   console.log(`Handling a request to ${req.url.href}`);
+// server.events.on("request:start", ({ request }) => {
+//   console.log(`Handling a request to ${request.url}`);
 // });
 
-// server.events.on("request:match", (req) => {
-//   console.log(`Request to ${req.url.href} was matched with a handler`);
+// server.events.on("request:match", ({ request }) => {
+//   console.log(`Request to ${request.url} was matched with a handler`);
 // });
 
-server.events.on("request:unhandled", (req) => {
-  console.warn(`Request to ${req.url.href} was not handled`);
+server.events.on("request:unhandled", ({ request }) => {
+  console.warn(`Request to ${request.url} was not handled`);
 });

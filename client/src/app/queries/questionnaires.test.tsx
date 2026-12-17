@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { renderHook, waitFor } from "@app/test-config/test-utils";
 import { server } from "@mocks/server";
@@ -10,9 +10,9 @@ describe("Questionnaire detail query", () => {
   it("waits for an ID and stops fetching when it is removed", async () => {
     const request = jest.fn();
     server.use(
-      rest.get("/hub/questionnaires/:id", (req, res, ctx) => {
-        request(req.params.id);
-        return res(ctx.json({ id: 42, name: "Assessment" }));
+      http.get("/hub/questionnaires/:id", ({ params }) => {
+        request(params.id);
+        return HttpResponse.json({ id: 42, name: "Assessment" });
       })
     );
     const queryClient = new QueryClient({

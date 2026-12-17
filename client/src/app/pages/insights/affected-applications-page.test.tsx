@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
@@ -24,9 +24,9 @@ describe("Affected applications required insight filters", () => {
     async (path) => {
       const request = jest.fn();
       server.use(
-        rest.get("/hub/*", (_, res, ctx) => {
+        http.get("/hub/*", () => {
           request();
-          return res(ctx.json([]));
+          return HttpResponse.json([]);
         })
       );
 
@@ -58,11 +58,12 @@ describe("Affected applications required insight filters", () => {
     async (name) => {
       const filters: string[] = [];
       server.use(
-        rest.get("/hub/*", (req, res, ctx) => {
-          filters.push(...req.url.searchParams.getAll("filter"));
-          return res(ctx.json([]));
+        http.get("/hub/*", ({ request }) => {
+          filters.push(...new URL(request.url).searchParams.getAll("filter"));
+          return HttpResponse.json([]);
         })
       );
+
       render(
         <MemoryRouter
           initialEntries={[

@@ -1,4 +1,4 @@
-import { type RestHandler, rest } from "msw";
+import { type HttpHandler, HttpResponse, http } from "msw/http";
 
 import { hub } from "@app/api/rest";
 
@@ -10,22 +10,22 @@ import data from "./questionnaireData";
  * Handler structure modeled after hub api handler:
  *   https://github.com/konveyor/tackle2-hub/blob/main/api/tag.go
  */
-const handlers: RestHandler[] = [
-  rest.get(hub`/questionnaires/id/:questionnaireId`, (req, res, ctx) => {
-    const { questionnaireId } = req.params;
+const handlers: HttpHandler[] = [
+  http.get(hub`/questionnaires/id/:questionnaireId`, ({ params }) => {
+    const { questionnaireId } = params;
 
     const id = parseInt(questionnaireId as string);
 
     if (id in data) {
-      return res(ctx.json(data[id]));
+      return HttpResponse.json(data[id]);
     } else {
-      return res(
-        ctx.status(404),
-        ctx.json({ error: "Questionnaire not found" })
+      return HttpResponse.json(
+        { error: "Questionnaire not found" },
+        { status: 404 }
       );
     }
   }),
-  rest.get(hub`/questionnaires`, (req, res, ctx) => {
+  http.get(hub`/questionnaires`, () => {
     console.log(
       "%cquestionnaire stub%c \u{1f916} %s",
       "font-weight: bold; color: green;",
@@ -34,12 +34,12 @@ const handlers: RestHandler[] = [
     );
 
     const dataAsList = Array.from(Object.values(data));
-    return res(ctx.json(dataAsList));
+    return HttpResponse.json(dataAsList);
   }),
 
-  rest.put(hub`/questionnaires/:id`, async (req, res, ctx) => {
-    const { id } = req.params;
-    const updates = await req.json();
+  http.put(hub`/questionnaires/:id`, async ({ params, request }) => {
+    const { id } = params;
+    const updates = (await request.json()) as (typeof data)[number];
 
     console.log(
       "%cquestionnaire stub%c \u{1f916} %s",
@@ -49,16 +49,16 @@ const handlers: RestHandler[] = [
       updates
     );
 
-    const id_ = Array.isArray(id) ? id[0] : id;
+    const id_ = Number(Array.isArray(id) ? id[0] : id);
     if (id_ in data) {
       data[id_] = updates;
-      return res(ctx.status(204));
+      return new HttpResponse(null, { status: 204 });
     }
-    return res(ctx.status(404));
+    return new HttpResponse(null, { status: 404 });
   }),
 
-  rest.delete(hub`/questionnaires/:id`, (req, res, ctx) => {
-    const { id } = req.params;
+  http.delete(hub`/questionnaires/:id`, ({ params }) => {
+    const { id } = params;
     console.log(
       "%cquestionnaire stub%c \u{1f916} %s",
       "font-weight: bold; color: green;",
@@ -66,12 +66,12 @@ const handlers: RestHandler[] = [
       `delete questionnaire ${id}`
     );
 
-    const id_ = Array.isArray(id) ? id[0] : id;
+    const id_ = Number(Array.isArray(id) ? id[0] : id);
     if (id_ in data) {
       delete data[id_];
-      return res(ctx.status(204));
+      return new HttpResponse(null, { status: 204 });
     }
-    return res(ctx.status(404));
+    return new HttpResponse(null, { status: 404 });
   }),
 ];
 

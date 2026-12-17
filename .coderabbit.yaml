@@ -41,6 +41,7 @@ reviews:
     - "!**/dist/**"
     - "!**/node_modules/**"
     - "!**/coverage/**"
+    - "!**/mockServiceWorker.js"
 
 chat:
   auto_reply: true
