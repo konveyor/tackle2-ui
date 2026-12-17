@@ -35,7 +35,7 @@ const config: JestConfigWithTsJest = {
   roots: ["<rootDir>/src"],
 
   // The test environment that will be used for testing
-  testEnvironment: "jsdom",
+  testEnvironment: "jest-fixed-jsdom",
 
   // The pattern or patterns Jest uses to find test files
   testMatch: ["<rootDir>/src/**/*.{test,spec}.{js,jsx,ts,tsx}"],
@@ -43,10 +43,10 @@ const config: JestConfigWithTsJest = {
   // Process js/jsx/mjs/mjsx/ts/tsx/mts/mtsx with `ts-jest`
   transform: {
     "^.+\\.xsd$": "<rootDir>/__mocks__/raw-loader.js",
-    "^.+\\.[cm]?[jt]sx?$": "ts-jest",
+    "^.+\\.[cm]?[jt]sx?$": "<rootDir>/config/esm-transformer.cjs",
   },
   transformIgnorePatterns: [
-    "node_modules/(?!(react-error-boundary|lodash-es)/)", // process esm only modules
+    "node_modules/(?!(react-error-boundary|lodash-es|msw|@mswjs|@msw|@open-draft|until-async|rettime|outvariant|headers-polyfill|is-node-process|cookie|tough-cookie)/)", // process esm only modules
   ],
 
   // Code to set up the testing framework before each test file in the suite is executed

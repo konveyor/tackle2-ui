@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import {
   fireEvent,
@@ -14,8 +14,8 @@ import { IdentityForm } from "..";
 describe("Component: identity-form", () => {
   beforeEach(() =>
     server.use(
-      rest.get("http://localhost/hub/identities", (_req, res, ctx) => {
-        return res(ctx.json([]));
+      http.get("http://localhost/hub/identities", () => {
+        return HttpResponse.json([]);
       })
     )
   );

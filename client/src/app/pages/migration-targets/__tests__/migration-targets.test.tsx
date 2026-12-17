@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter } from "react-router";
 
 import {
@@ -28,16 +28,15 @@ describe("Component: migration-targets delete confirmation", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     server.use(
-      rest.get("/hub/targets", (_, res, ctx) => res(ctx.json([customTarget]))),
-      rest.get("/hub/settings/ui.target.order", (_, res, ctx) =>
-        res(ctx.json([42]))
+      http.get("/hub/targets", () => HttpResponse.json([customTarget])),
+      http.get("/hub/settings/ui.target.order", () => HttpResponse.json([42])),
+      http.put(
+        "/hub/settings/ui.target.order",
+        () => new HttpResponse(null, { status: 204 })
       ),
-      rest.put("/hub/settings/ui.target.order", (_, res, ctx) =>
-        res(ctx.status(204))
-      ),
-      rest.delete("/hub/targets/42", (_, res, ctx) => {
+      http.delete("/hub/targets/42", () => {
         deleteHandler();
-        return res(ctx.status(204));
+        return new HttpResponse(null, { status: 204 });
       })
     );
   });

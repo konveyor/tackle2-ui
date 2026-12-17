@@ -1,5 +1,5 @@
 import { act, waitFor } from "@testing-library/react";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { AnalysisProfile, Taskgroup } from "@app/api/models";
 import {
@@ -152,8 +152,8 @@ describe("useTaskGroupManager", () => {
     // Set up MSW handlers to capture API calls
     server.use(
       // Create taskgroup endpoint
-      rest.post("/hub/taskgroups", async (req, res, ctx) => {
-        capturedTaskgroupCreate = await req.json();
+      http.post("/hub/taskgroups", async ({ request }) => {
+        capturedTaskgroupCreate = await request.json();
         const createdTaskgroup: Taskgroup = {
           id: 100,
           name: "taskgroup.analyzer",
@@ -161,19 +161,19 @@ describe("useTaskGroupManager", () => {
           data: capturedTaskgroupCreate as Taskgroup["data"],
           tasks: [],
         };
-        return res(ctx.status(201), ctx.json(createdTaskgroup));
+        return HttpResponse.json(createdTaskgroup, { status: 201 });
       }),
 
       // Submit taskgroup endpoint
-      rest.put("/hub/taskgroups/:id/submit", async (req, res, ctx) => {
-        capturedTaskgroupSubmit = await req.json();
-        return res(ctx.status(204));
+      http.put("/hub/taskgroups/:id/submit", async ({ request }) => {
+        capturedTaskgroupSubmit = await request.json();
+        return new HttpResponse(null, { status: 204 });
       }),
 
       // Delete taskgroup endpoint
-      rest.delete("/hub/taskgroups/:id", (req, res, ctx) => {
-        capturedTaskgroupDeleteId = Number(req.params.id);
-        return res(ctx.status(204));
+      http.delete("/hub/taskgroups/:id", ({ params }) => {
+        capturedTaskgroupDeleteId = Number(params.id);
+        return new HttpResponse(null, { status: 204 });
       })
     );
   });
