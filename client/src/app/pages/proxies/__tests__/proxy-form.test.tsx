@@ -45,17 +45,15 @@ const renderProxySettings = (save: (proxy: Proxy) => Promise<number>) => {
   };
   const updates: Proxy[] = [];
   server.use(
-    rest.get("/hub/proxies", (_, res, ctx) =>
-      res(ctx.json(Object.values(proxies)))
-    ),
-    rest.put<Proxy>("/hub/proxies/:id", async (req, res, ctx) => {
-      const proxy = await req.json<Proxy>();
+    http.get("/hub/proxies", () => HttpResponse.json(Object.values(proxies))),
+    http.put("/hub/proxies/:id", async ({ request }) => {
+      const proxy = (await request.json()) as Proxy;
       updates.push(proxy);
       const status = await save(proxy);
       if (status === 204) {
         proxies[proxy.kind] = proxy;
       }
-      return res(ctx.status(status));
+      return new HttpResponse(null, { status });
     })
   );
   const notifications = createMockNotifications();
