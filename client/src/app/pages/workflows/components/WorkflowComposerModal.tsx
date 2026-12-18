@@ -209,13 +209,11 @@ export const WorkflowComposerModal: React.FC<WorkflowComposerModalProps> = ({
     setSubmitError(null);
     const spec: AgentWorkflowSpec = {
       guide: guide.trim() || undefined,
-      stages: stages.map(
-        (s): AgentWorkflowStage => ({
-          name: s.name,
-          agentRef: resolveAgentRef(s.agentRef),
-          instructions: s.instructions.trim() || undefined,
-        })
-      ),
+      stages: stages.map((s): AgentWorkflowStage => ({
+        name: s.name,
+        agentRef: resolveAgentRef(s.agentRef),
+        instructions: s.instructions.trim() || undefined,
+      })),
     };
     if (isEdit) {
       updateMutation.mutate({ name, spec });

@@ -1,6 +1,6 @@
 import * as React from "react";
 import classNames from "classnames";
-import { Link, useMatch } from "react-router-dom";
+import { Link, useMatch } from "react-router";
 
 export interface HorizontalNavProps {
   navItems: { title: string; path: string }[];

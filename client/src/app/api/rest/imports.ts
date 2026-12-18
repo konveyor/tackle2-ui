@@ -26,9 +26,9 @@ export const getApplicationImports = (
   isValid: boolean | string
 ) =>
   axios
-    .get<
-      ApplicationImport[]
-    >(`${APP_IMPORTS}?importSummary.id=${importSummaryID}&isValid=${isValid}`)
+    .get<ApplicationImport[]>(
+      `${APP_IMPORTS}?importSummary.id=${importSummaryID}&isValid=${isValid}`
+    )
     .then((response) => response.data);
 
 export const getApplicationSummaryCSV = (id: string) =>

@@ -9,8 +9,9 @@ import "./select-overrides.css";
 import { MultiSelect } from "./components/MultiSelect";
 import { toChipDisplayValue } from "./components/selectUtils";
 
-export interface IMultiselectFilterControlProps<TItem>
-  extends IFilterControlProps<TItem, string> {
+export interface IMultiselectFilterControlProps<
+  TItem,
+> extends IFilterControlProps<TItem, string> {
   category: IMultiselectFilterCategory<TItem, string>;
   isScrollable?: boolean;
 }

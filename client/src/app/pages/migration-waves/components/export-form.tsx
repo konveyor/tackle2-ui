@@ -184,12 +184,10 @@ export const ExportForm: React.FC<ExportFormProps> = ({
                 ? getTrackersByKind(
                     trackers,
                     values.issueManager?.toString()
-                  ).map(
-                    (tracker): FilterSelectOptionProps => ({
-                      value: tracker.name,
-                      label: tracker.name,
-                    })
-                  )
+                  ).map((tracker): FilterSelectOptionProps => ({
+                    value: tracker.name,
+                    label: tracker.name,
+                  }))
                 : []
             }
             onSelect={(selection) => {
@@ -217,12 +215,10 @@ export const ExportForm: React.FC<ExportFormProps> = ({
             ariaLabel={name}
             value={value}
             options={
-              projectsByTracker?.map(
-                (project): FilterSelectOptionProps => ({
-                  value: project.name,
-                  label: project.name,
-                })
-              ) || []
+              projectsByTracker?.map((project): FilterSelectOptionProps => ({
+                value: project.name,
+                label: project.name,
+              })) || []
             }
             onSelect={(selection) => {
               setValue("kind", "");
@@ -248,12 +244,10 @@ export const ExportForm: React.FC<ExportFormProps> = ({
             ariaLabel={name}
             value={value}
             options={
-              typesByProject?.map(
-                (issueType): FilterSelectOptionProps => ({
-                  value: issueType.name,
-                  label: issueType.name,
-                })
-              ) || []
+              typesByProject?.map((issueType): FilterSelectOptionProps => ({
+                value: issueType.name,
+                label: issueType.name,
+              })) || []
             }
             onSelect={(selection) => onChange(selection ?? "")}
           />

@@ -39,7 +39,7 @@ Build order: `common` (first) -> `client` + `server` (parallel) -> `cypress` (te
 
 ### Routing
 
-The application uses `react-router-dom` with three route groups gated by scopes, plus one gated by a feature flag:
+The application uses `react-router` with three route groups gated by scopes, plus one gated by a feature flag:
 
 - **Developer perspective** (`DevPaths`) -- Analysis profiles, applications, archetypes, assessments, analysis, migration waves, issues, insights, dependencies, reports, migration targets. Accessible with standard read scopes.
 - **Administrator perspective** (`AdminPaths`) -- General settings, identities, repositories (Git/SVN/Maven), proxies, assessment/questionnaire management, Jira integration, source platforms, asset generators. Requires admin-level scopes.
@@ -106,7 +106,7 @@ Set the flags on the UI container's environment. On an operator-managed install,
 | Category             | Key Libraries                      |
 | -------------------- | ---------------------------------- |
 | UI framework         | React 18, PatternFly 6             |
-| Routing              | react-router-dom 5                 |
+| Routing              | React Router 7                     |
 | Server state         | TanStack Query 4, Axios            |
 | Form state           | react-hook-form, yup               |
 | Internationalization | i18next, react-i18next             |

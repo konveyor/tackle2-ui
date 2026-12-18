@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, type Location } from "react-router-dom";
+import { Link, type Location } from "react-router";
 import { Button } from "@patternfly/react-core";
 
 import { UiAnalysisReportInsight } from "@app/api/models";

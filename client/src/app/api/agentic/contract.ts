@@ -425,10 +425,7 @@ export interface AgentWorkflow {
 // ------------------------------------------------------- AgentWorkflowRun
 
 export type AgentWorkflowRunPhase =
-  | "Pending"
-  | "Running"
-  | "Succeeded"
-  | "Failed";
+  "Pending" | "Running" | "Succeeded" | "Failed";
 
 export interface AgentWorkflowRunStageStatus {
   name: string;

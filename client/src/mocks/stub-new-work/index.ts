@@ -1,4 +1,4 @@
-import { type RestHandler } from "msw";
+import { type HttpHandler } from "msw/http";
 
 import { config } from "../config";
 
@@ -14,7 +14,7 @@ const enableMe = (me: string) =>
 /**
  * Return the stub-new-work handlers that are enabled by config.
  */
-const enabledStubs: RestHandler[] = [
+const enabledStubs: HttpHandler[] = [
   ...(enableMe("applications") ? applications : []),
   ...(enableMe("archetypes") ? archetypes : []),
   ...(enableMe("assessments") ? assessments : []),

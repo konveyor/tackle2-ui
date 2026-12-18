@@ -69,7 +69,7 @@ When reviewing or generating code changes, verify:
 | `react-hook-form` / `yup`               | Form management and validation                 |
 | `axios`                                 | HTTP client                                    |
 | `react-i18next` / `i18next`             | Internationalization                           |
-| `react-router-dom`                      | Client-side routing                            |
+| `react-router`                          | Client-side routing                            |
 | `oidc-client-ts` / `react-oidc-context` | OIDC authentication                            |
 | `monaco-editor`                         | Code snippet viewer (analysis issues/insights) |
 | `express`                               | Dev/prod server with proxy capabilities        |

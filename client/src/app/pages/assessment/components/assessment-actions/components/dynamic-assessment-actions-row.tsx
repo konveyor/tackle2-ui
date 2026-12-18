@@ -1,7 +1,7 @@
 import { FunctionComponent, useCallback, useContext } from "react";
 import { AxiosError } from "axios";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Button } from "@patternfly/react-core";
 import { TrashIcon } from "@patternfly/react-icons";
 import { Td } from "@patternfly/react-table";

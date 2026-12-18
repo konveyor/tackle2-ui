@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useMatch, useNavigate } from "react-router-dom";
+import { useLocation, useMatch, useNavigate } from "react-router";
 import {
   ButtonVariant,
   Content,
@@ -26,8 +26,7 @@ import {
 import { InsightDetailDrawer } from "./insight-detail-drawer";
 
 export type InsightsTabPath =
-  | typeof Paths.insightsAllTab
-  | typeof Paths.insightsSingleAppTab;
+  typeof Paths.insightsAllTab | typeof Paths.insightsSingleAppTab;
 
 export const InsightsPage: React.FC = () => {
   const { t } = useTranslation();

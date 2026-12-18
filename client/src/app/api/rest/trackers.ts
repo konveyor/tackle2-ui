@@ -34,7 +34,7 @@ export const getTrackerProjectIssuetypes = (
   projectId: string
 ) =>
   axios
-    .get<
-      TrackerProjectIssuetype[]
-    >(`${TRACKERS}/${trackerId}/${TRACKER_PROJECTS}/${projectId}/${TRACKER_PROJECT_ISSUETYPES}`)
+    .get<TrackerProjectIssuetype[]>(
+      `${TRACKERS}/${trackerId}/${TRACKER_PROJECTS}/${projectId}/${TRACKER_PROJECT_ISSUETYPES}`
+    )
     .then((response) => response.data);

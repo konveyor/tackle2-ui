@@ -104,13 +104,7 @@ type RiskListType = {
     i18Key: string;
     hexColor: string;
     labelColor:
-      | "blue"
-      | "teal"
-      | "green"
-      | "orange"
-      | "purple"
-      | "red"
-      | "grey";
+      "blue" | "teal" | "green" | "orange" | "purple" | "red" | "grey";
     sortFactor: number;
   };
 };
@@ -159,13 +153,7 @@ type ProposedActionListType = {
     i18Key: string;
     hexColor: string;
     labelColor:
-      | "blue"
-      | "teal"
-      | "green"
-      | "orange"
-      | "purple"
-      | "red"
-      | "grey";
+      "blue" | "teal" | "green" | "orange" | "purple" | "red" | "grey";
   };
 };
 

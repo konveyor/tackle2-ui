@@ -9,8 +9,10 @@ import {
 } from "@app/api/models";
 import { FilterSelectOptionProps } from "@app/components/FilterToolbar";
 
-export interface ITagCategoryDropdown
-  extends Pick<TagCategory, "id" | "name"> {}
+export interface ITagCategoryDropdown extends Pick<
+  TagCategory,
+  "id" | "name"
+> {}
 
 export const getKindIdByRef = (
   identities: Identity[],

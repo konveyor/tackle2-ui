@@ -112,21 +112,22 @@ The setup script provides optional environment variables that may be used to cus
 images used, settings, and features enabled during the install.
 
 Configuration environment variable include:
-| variable | default | description |
-| --- | --- | --- |
-| TACKLE_CR | (empty) | Allows specifying the full Tackle CR |
-| ADDON_ANALYZER_IMAGE | quay.io/konveyor/tackle2-addon-analyzer:latest | image for the ADDON_ANALYZER pod |
-| ANALYZER_CONTAINER_REQUESTS_CPU | 0 | cpu count for the analyzer (0 is no restriction) |
-| ANALYZER_CONTAINER_REQUESTS_MEMORY | 0 | memory size for the analyzer (0 is no restriction) |
-| FEATURE_AUTH_REQUIRED | false | include keycloak SSO in operator deployment |
-| HUB_BUCKET_VOLUME_SIZE | 100Gi | PV claim size for the HUB buckets |
-| HUB_DATABASE_VOLUME_SIZE | 10Gi | PV claim size for the HUB database |
-| HUB_IMAGE | quay.io/konveyor/tackle2-hub:lates | image for the HUB pod |
-| IMAGE_PULL_POLICY | Always | When should images needed by the operator be pulled **link to docs for the pull policy** |
-| NAMESPACE | konveyor-tackle | kubernetes namespace used |
-| OPERATOR_INDEX_IMAGE | quay.io/konveyor/tackle2-operator-index:latest | base operator container image |
-| UI_IMAGE | quay.io/konveyor/tackle2-ui:latest | image for the UI pod |
-| UI_INGRESS_CLASS_NAME | nginx | nginx is the used as the ingress for minikube to access the UI |
+
+| variable                           | default                                        | description                                                                              |
+| ---------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| TACKLE_CR                          | (empty)                                        | Allows specifying the full Tackle CR                                                     |
+| ADDON_ANALYZER_IMAGE               | quay.io/konveyor/tackle2-addon-analyzer:latest | image for the ADDON_ANALYZER pod                                                         |
+| ANALYZER_CONTAINER_REQUESTS_CPU    | 0                                              | cpu count for the analyzer (0 is no restriction)                                         |
+| ANALYZER_CONTAINER_REQUESTS_MEMORY | 0                                              | memory size for the analyzer (0 is no restriction)                                       |
+| FEATURE_AUTH_REQUIRED              | false                                          | include keycloak SSO in operator deployment                                              |
+| HUB_BUCKET_VOLUME_SIZE             | 100Gi                                          | PV claim size for the HUB buckets                                                        |
+| HUB_DATABASE_VOLUME_SIZE           | 10Gi                                           | PV claim size for the HUB database                                                       |
+| HUB_IMAGE                          | quay.io/konveyor/tackle2-hub:lates             | image for the HUB pod                                                                    |
+| IMAGE_PULL_POLICY                  | Always                                         | When should images needed by the operator be pulled **link to docs for the pull policy** |
+| NAMESPACE                          | konveyor-tackle                                | kubernetes namespace used                                                                |
+| OPERATOR_INDEX_IMAGE               | quay.io/konveyor/tackle2-operator-index:latest | base operator container image                                                            |
+| UI_IMAGE                           | quay.io/konveyor/tackle2-ui:latest             | image for the UI pod                                                                     |
+| UI_INGRESS_CLASS_NAME              | nginx                                          | nginx is the used as the ingress for minikube to access the UI                           |
 
 For example, if you wish to run tackle with keycloak authentication enabled, export the following variable before running the install script:
 

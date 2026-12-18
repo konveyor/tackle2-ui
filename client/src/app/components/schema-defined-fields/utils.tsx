@@ -9,8 +9,7 @@ const fallbackT = (k: string, v?: object) => `${k}: ${JSON.stringify(v)}`;
 export const jsonSchemaToYupSchema = (
   jsonSchema: JsonSchemaObject,
   translate?:
-    | TFunction<"translation", undefined>
-    | ((k: string, v?: object) => string)
+    TFunction<"translation", undefined> | ((k: string, v?: object) => string)
 ): yup.AnySchema => {
   const t = translate || fallbackT;
 

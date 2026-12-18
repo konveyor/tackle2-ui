@@ -1,11 +1,11 @@
-// src/mocks/server.js
-import { rest } from "msw";
+// src/mocks/server.ts
+import { HttpResponse, http } from "msw/http";
 import { setupServer } from "msw/node";
 
-const localeHandler = rest.get(
+const localeHandler = http.get(
   "http://localhost/locales/en/translation.json",
-  (req, res, ctx) => {
-    return res(ctx.json({}));
+  () => {
+    return HttpResponse.json({});
   }
 );
 

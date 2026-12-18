@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useMatch, useNavigate } from "react-router-dom";
+import { useLocation, useMatch, useNavigate } from "react-router";
 import {
   ButtonVariant,
   Content,
@@ -31,8 +31,7 @@ export enum IssueFilterGroups {
 }
 
 export type IssuesTabPath =
-  | typeof Paths.issuesAllTab
-  | typeof Paths.issuesSingleAppTab;
+  typeof Paths.issuesAllTab | typeof Paths.issuesSingleAppTab;
 
 export const Issues: React.FC = () => {
   const { t } = useTranslation();
