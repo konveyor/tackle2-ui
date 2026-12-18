@@ -66,10 +66,8 @@ export const ExportForm: React.FC<ExportFormProps> = ({
       variant: "danger",
     });
 
-  const { mutate: createTickets } = useCreateTicketsMutation(
-    onExportSuccess,
-    onExportError
-  );
+  const { mutate: createTickets, isLoading: isExporting } =
+    useCreateTicketsMutation(onExportSuccess, onExportError);
 
   const validationSchema: yup.SchemaOf<FormValues> = yup.object().shape({
     issueManager: yup
@@ -253,7 +251,13 @@ export const ExportForm: React.FC<ExportFormProps> = ({
               aria-label="submit"
               id="submit"
               variant={ButtonVariant.primary}
-              isDisabled={!isValid || isSubmitting || isValidating || !isDirty}
+              isDisabled={
+                !isValid ||
+                isSubmitting ||
+                isValidating ||
+                isExporting ||
+                !isDirty
+              }
             >
               {t("actions.export")}
             </Button>

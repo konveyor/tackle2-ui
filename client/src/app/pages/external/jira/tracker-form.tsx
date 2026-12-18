@@ -103,15 +103,17 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     setAxiosError(error);
   };
 
-  const { mutate: createTracker } = useCreateTrackerMutation(
-    onCreateTrackerSuccess,
-    onCreateUpdatetrackerError
-  );
+  const { mutate: createTracker, isLoading: isCreating } =
+    useCreateTrackerMutation(
+      onCreateTrackerSuccess,
+      onCreateUpdatetrackerError
+    );
 
-  const { mutate: updateTracker } = useUpdateTrackerMutation(
-    onUpdateTrackerSuccess,
-    onCreateUpdatetrackerError
-  );
+  const { mutate: updateTracker, isLoading: isUpdating } =
+    useUpdateTrackerMutation(
+      onUpdateTrackerSuccess,
+      onCreateUpdatetrackerError
+    );
 
   const onSubmit = (formValues: FormValues) => {
     const matchingCredential = identities.find(
@@ -291,7 +293,14 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
               aria-label="submit"
               id="submit"
               variant={ButtonVariant.primary}
-              isDisabled={!isValid || isSubmitting || isValidating || !isDirty}
+              isDisabled={
+                !isValid ||
+                isSubmitting ||
+                isValidating ||
+                isCreating ||
+                isUpdating ||
+                !isDirty
+              }
             >
               {!tracker ? "Create" : "Save"}
             </Button>
