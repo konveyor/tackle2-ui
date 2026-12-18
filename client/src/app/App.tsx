@@ -1,5 +1,5 @@
 import * as React from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 
 import { AppRoutes } from "./Routes";
 import { NotificationsProvider } from "./components/NotificationsContext";
@@ -10,7 +10,7 @@ import "./app.css";
 
 const App: React.FC = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter useTransitions={false}>
       <NotificationsProvider>
         <TaskManagerProvider>
           <DefaultLayout>

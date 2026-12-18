@@ -1,5 +1,5 @@
-import { rest } from "msw";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { HttpResponse, http } from "msw/http";
+import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
 import { render, screen, waitFor } from "@app/test-config/test-utils";
@@ -7,7 +7,7 @@ import { server } from "@mocks/server";
 
 import { AffectedApplicationsPage } from "./affected-applications-page";
 
-jest.mock("react-router-dom", () => jest.requireActual("react-router-dom"));
+jest.mock("react-router", () => jest.requireActual("react-router"));
 jest.mock("react-markdown", () => () => null);
 jest.mock("@app/components/code-snip-viewer", () => ({
   IncidentCodeSnipViewer: () => null,
@@ -24,9 +24,9 @@ describe("Affected applications required issue filters", () => {
     async (path) => {
       const request = jest.fn();
       server.use(
-        rest.get("/hub/*", (_, res, ctx) => {
+        http.get("/hub/*", () => {
           request();
-          return res(ctx.json([]));
+          return HttpResponse.json([]);
         })
       );
 
@@ -55,11 +55,12 @@ describe("Affected applications required issue filters", () => {
     async (name) => {
       const filters: string[] = [];
       server.use(
-        rest.get("/hub/*", (req, res, ctx) => {
-          filters.push(...req.url.searchParams.getAll("filter"));
-          return res(ctx.json([]));
+        http.get("/hub/*", ({ request }) => {
+          filters.push(...new URL(request.url).searchParams.getAll("filter"));
+          return HttpResponse.json([]);
         })
       );
+
       render(
         <MemoryRouter
           initialEntries={[

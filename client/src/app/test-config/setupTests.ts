@@ -1,4 +1,6 @@
 // init @testing-library
+import { TextEncoder } from "node:util";
+
 import type { ReactNode } from "react";
 import "@testing-library/jest-dom";
 import { configure } from "@testing-library/react";
@@ -8,6 +10,9 @@ import { server } from "@mocks/server";
 // initialize libraries like is done in ../../index.tsx
 import "@app/dayjs";
 import "@app/yup";
+
+// React Router initializes a TextEncoder when the module loads; jsdom lacks it.
+globalThis.TextEncoder = TextEncoder;
 
 configure({ reactStrictMode: true });
 
@@ -53,8 +58,8 @@ jest.mock("react-oidc-context", () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
 }));
 
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
   useLocation: () => ({
     pathname: "localhost:3000/example/path",
   }),
@@ -66,14 +71,14 @@ afterAll(() => server.close());
 
 // Uncomment the following to see request logging in the console:
 
-// server.events.on("request:start", (req) => {
-//   console.log(`Handling a request to ${req.url.href}`);
+// server.events.on("request:start", ({ request }) => {
+//   console.log(`Handling a request to ${request.url}`);
 // });
 
-// server.events.on("request:match", (req) => {
-//   console.log(`Request to ${req.url.href} was matched with a handler`);
+// server.events.on("request:match", ({ request }) => {
+//   console.log(`Request to ${request.url} was matched with a handler`);
 // });
 
-server.events.on("request:unhandled", (req) => {
-  console.warn(`Request to ${req.url.href} was not handled`);
+server.events.on("request:unhandled", ({ request }) => {
+  console.warn(`Request to ${request.url} was not handled`);
 });

@@ -6,20 +6,31 @@ import * as yup from "yup";
 import {
   Alert,
   AlertVariant,
+  Bullseye,
+  Button,
   Content,
   Form,
   Panel,
   PanelMain,
   PanelMainBody,
+  Spinner,
+  Tooltip,
 } from "@patternfly/react-core";
+import { ExclamationTriangleIcon } from "@patternfly/react-icons";
 
 import { JsonDocument, JsonSchemaObject, TargetProfile } from "@app/api/models";
 import { HookFormPFGroupController } from "@app/components/HookFormPFFields";
 import { SchemaDefinedField } from "@app/components/schema-defined-fields";
 import { jsonSchemaToYupSchema } from "@app/components/schema-defined-fields/utils";
 import { useFetchGenerators } from "@app/queries/generators";
-import { combineSchemas, isSchemaEmpty } from "@app/utils/json-schema";
+import {
+  combineSchemas,
+  isSchemaEmpty,
+  schemaDefaults,
+} from "@app/utils/json-schema";
 import { wrapAsEvent } from "@app/utils/utils";
+
+import { buildParameterSections } from "./parameter-sections";
 
 export interface ParameterState {
   isValid: boolean;
@@ -35,7 +46,8 @@ interface ParametersFormValues {
 
 const useParametersStateChangeHandler = (
   form: UseFormReturn<ParametersFormValues>,
-  onParametersChanged: (parameterState: ParameterState) => void
+  onParametersChanged: (parameterState: ParameterState) => void,
+  generatorsResolved: boolean
 ) => {
   const {
     control,
@@ -53,17 +65,28 @@ const useParametersStateChangeHandler = (
       parametersRequired,
       schema,
       parameters,
-      isValid: parametersRequired ? isValid : true,
+      // Until the profile's generators resolve there is no schema to validate
+      // against, so the step must stay blocked.
+      isValid: generatorsResolved && (parametersRequired ? isValid : true),
     };
-  }, [watchedValues, isValid]);
+  }, [watchedValues, isValid, generatorsResolved]);
 
   React.useEffect(() => {
     onParametersChanged(parameterState);
   }, [onParametersChanged, parameterState]);
 };
 
-const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
-  const { generators: fetchedGenerators } = useFetchGenerators();
+export const useGeneratorsForTargetProfile = (
+  targetProfile?: TargetProfile
+) => {
+  const {
+    generators: fetchedGenerators,
+    isSuccess,
+    fetchError,
+    refetch,
+    // Polling off for the wizard: the generators rarely change mid-flow, and a
+    // settled error must stay visible so the user can reach the Retry action.
+  } = useFetchGenerators(false);
 
   const allGenerators = React.useMemo(
     () =>
@@ -76,14 +99,34 @@ const useGeneratorsForTargetProfile = (targetProfile?: TargetProfile) => {
   );
 
   const generators = React.useMemo(
-    () => allGenerators.filter((g) => Object.keys(g?.params ?? {}).length > 0),
+    () =>
+      allGenerators.filter(
+        (g) => Object.keys(g?.params?.properties ?? {}).length > 0
+      ),
     [allGenerators]
   );
 
-  return {
-    allGenerators,
-    generators,
-  };
+  return { generators, isSuccess, fetchError, refetch };
+};
+
+/** Builds the warning-label icon for parameters declared by several generators. */
+export const buildSharedParameterLabelIcons = (
+  sharedKeys: Set<string>,
+  message: string
+): Record<string, React.ReactElement> => {
+  const icons: Record<string, React.ReactElement> = {};
+  sharedKeys.forEach((key) => {
+    icons[key] = (
+      <Tooltip content={message}>
+        <ExclamationTriangleIcon
+          tabIndex={0}
+          aria-label={message}
+          color="var(--pf-t--global--icon--color--status--warning--default)"
+        />
+      </Tooltip>
+    );
+  });
+  return icons;
 };
 
 export const CaptureParameters: React.FC<{
@@ -92,16 +135,34 @@ export const CaptureParameters: React.FC<{
   initialParameters?: ParameterState;
 }> = ({ targetProfile, onParametersChanged, initialParameters }) => {
   const { t } = useTranslation();
-  const { generators } = useGeneratorsForTargetProfile(targetProfile);
+  const { generators, isSuccess, fetchError, refetch } =
+    useGeneratorsForTargetProfile(targetProfile);
   const schema = React.useMemo(() => {
-    return !generators
-      ? undefined
-      : combineSchemas(
-          generators
-            .filter((g) => Object.keys(g.params ?? {}).length > 0)
-            .map((g) => g.params as unknown as JsonSchemaObject) // TODO: Fix this with #2498
-        );
+    const schemas = generators
+      .map((g) => g.params)
+      .filter(
+        (params): params is JsonSchemaObject =>
+          Object.keys(params?.properties ?? {}).length > 0
+      );
+    return schemas.length === 0 ? undefined : combineSchemas(schemas);
   }, [generators]);
+
+  // Show one collapsible section per generator. A parameter declared by more
+  // than one generator is shown once, under the generator whose definition the
+  // combined schema kept, with a warning tooltip on the label.
+  const { sections, sharedKeys } = React.useMemo(
+    () => buildParameterSections(generators),
+    [generators]
+  );
+
+  const propertyLabelIcons = React.useMemo(
+    () =>
+      buildSharedParameterLabelIcons(
+        sharedKeys,
+        t("generateAssetsWizard.sharedParameterTooltip")
+      ),
+    [sharedKeys, t]
+  );
 
   const validationSchema = yup.object().shape({
     schema: yup.object().nullable(),
@@ -123,20 +184,37 @@ export const CaptureParameters: React.FC<{
     resolver: yupResolver(validationSchema),
     mode: "all",
   });
-  const { setValue, control } = form;
+  const { setValue, getValues, control } = form;
 
-  // Update form values when the combined schema changes
+  const defaults = React.useMemo(() => schemaDefaults(schema), [schema]);
+
+  // Seed the form whenever the combined schema changes (including when this
+  // step remounts): start with the schema defaults, then spread the form's
+  // current values so they win. Only keys missing from the form get a default,
+  // so navigating back to this step does not overwrite what was entered.
   React.useEffect(() => {
+    if (!isSuccess) {
+      // The generators are still loading or the lookup failed. There is no
+      // schema to validate against, so clear it; the state handler keeps the
+      // step blocked until the generators resolve.
+      setValue("schema", undefined);
+      setValue("parametersRequired", false);
+      return;
+    }
     if (schema) {
       setValue("schema", schema);
       setValue("parametersRequired", !isSchemaEmpty(schema));
+      setValue("parameters", {
+        ...defaults,
+        ...(getValues("parameters") ?? {}),
+      });
     } else {
       setValue("schema", undefined);
       setValue("parametersRequired", false);
     }
-  }, [schema, setValue]);
+  }, [isSuccess, schema, defaults, setValue, getValues]);
 
-  useParametersStateChangeHandler(form, onParametersChanged);
+  useParametersStateChangeHandler(form, onParametersChanged, isSuccess);
 
   return (
     <>
@@ -146,12 +224,14 @@ export const CaptureParameters: React.FC<{
         </Content>
 
         {targetProfile ? (
-          <Content component="p">
-            {t("generateAssetsWizard.captureParameters.description", {
-              count: generators.length,
-              name: targetProfile?.name ?? "",
-            })}
-          </Content>
+          isSuccess ? (
+            <Content component="p">
+              {t("generateAssetsWizard.captureParameters.description", {
+                count: generators.length,
+                name: targetProfile?.name ?? "",
+              })}
+            </Content>
+          ) : null
         ) : (
           <Alert
             variant={AlertVariant.danger}
@@ -165,7 +245,29 @@ export const CaptureParameters: React.FC<{
       <Panel>
         <PanelMain>
           <PanelMainBody>
-            {isSchemaEmpty(schema) ? (
+            {targetProfile && !isSuccess ? (
+              fetchError ? (
+                <Alert
+                  variant={AlertVariant.danger}
+                  title={t(
+                    "generateAssetsWizard.captureParameters.generatorsFetchError"
+                  )}
+                  actionLinks={
+                    <Button variant="link" onClick={() => refetch()}>
+                      {t("generateAssetsWizard.captureParameters.retry")}
+                    </Button>
+                  }
+                />
+              ) : (
+                <Bullseye>
+                  <Spinner
+                    aria-label={t(
+                      "generateAssetsWizard.captureParameters.generatorsLoading"
+                    )}
+                  />
+                </Bullseye>
+              )
+            ) : isSchemaEmpty(schema) ? (
               <Alert
                 variant={AlertVariant.info}
                 title={t(
@@ -182,9 +284,11 @@ export const CaptureParameters: React.FC<{
                   )}
                   fieldId="parameters"
                   renderInput={({ field: { value, name, onChange } }) => (
-                    // TODO: Verify this works with the combined schema with #2498
                     <SchemaDefinedField
                       id={name}
+                      sections={sections}
+                      propertyLabelIcons={propertyLabelIcons}
+                      booleanField="select"
                       jsonDocument={value ?? {}}
                       jsonSchema={schema}
                       onDocumentChanged={(newJsonDocument) => {

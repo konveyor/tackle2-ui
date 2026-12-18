@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { createElement } from "react";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 
 import type {
   AgentRun,
@@ -16,8 +16,8 @@ const mockUseFetchWorkflowRun = jest.fn();
 const mockUseFetchAgentRun = jest.fn();
 const mockChatPanel = jest.fn();
 
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
   useNavigate: () => jest.fn(),
   useParams: () => ({ runName: "workflow-run" }),
 }));

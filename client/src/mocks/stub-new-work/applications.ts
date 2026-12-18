@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { Application } from "@app/api/models";
 import { hub } from "@app/api/rest";
@@ -36,25 +36,25 @@ export const mockApplicationArray: Application[] = [
 
 const handlers = [
   // Commented out to avoid conflict with the real API
-  rest.get(hub`/applications`, (req, res, ctx) => {
-    return res(ctx.json(mockApplicationArray));
+  http.get(hub`/applications`, () => {
+    return HttpResponse.json(mockApplicationArray);
   }),
-  rest.get(hub`/applications/:id`, (req, res, ctx) => {
-    const { id } = req.params;
+  http.get(hub`/applications/:id`, ({ params }) => {
+    const { id } = params;
     const mockApplication = mockApplicationArray.find(
       (app) => app.id === parseInt(id as string, 10)
     );
     if (mockApplication) {
-      return res(ctx.json(mockApplication));
+      return HttpResponse.json(mockApplication);
     } else {
-      return res(
-        ctx.status(404),
-        ctx.json({ message: "Application not found" })
+      return HttpResponse.json(
+        { message: "Application not found" },
+        { status: 404 }
       );
     }
   }),
-  rest.post(hub`/applications`, async (req, res, ctx) => {
-    const newApplication: Application = await req.json();
+  http.post(hub`/applications`, async ({ request }) => {
+    const newApplication = (await request.json()) as Application;
     newApplication.id = generateRandomId(1000, 9999);
 
     const existingApplicationIndex = mockApplicationArray.findIndex(
@@ -63,20 +63,20 @@ const handlers = [
 
     if (existingApplicationIndex !== -1) {
       mockApplicationArray[existingApplicationIndex] = newApplication;
-      return res(
-        ctx.status(200),
-        ctx.json({ message: "Application updated successfully" })
+      return HttpResponse.json(
+        { message: "Application updated successfully" },
+        { status: 200 }
       );
     } else {
       mockApplicationArray.push(newApplication);
-      return res(
-        ctx.status(201),
-        ctx.json({ message: "Application created successfully" })
+      return HttpResponse.json(
+        { message: "Application created successfully" },
+        { status: 201 }
       );
     }
   }),
-  rest.delete(hub`/applications`, async (req, res, ctx) => {
-    const ids: number[] = await req.json();
+  http.delete(hub`/applications`, async ({ request }) => {
+    const ids = (await request.json()) as number[];
 
     // Filter and remove applications from the mock array by their IDs
     ids.forEach((id) => {
@@ -89,9 +89,9 @@ const handlers = [
       }
     });
 
-    return res(
-      ctx.status(200),
-      ctx.json({ message: "Applications deleted successfully" })
+    return HttpResponse.json(
+      { message: "Applications deleted successfully" },
+      { status: 200 }
     );
   }),
 ];

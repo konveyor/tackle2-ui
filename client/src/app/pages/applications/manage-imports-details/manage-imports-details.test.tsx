@@ -1,5 +1,5 @@
-import { rest } from "msw";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { HttpResponse, http } from "msw/http";
+import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
 import { render, screen } from "@app/test-config/test-utils";
@@ -7,7 +7,7 @@ import { server } from "@mocks/server";
 
 import { ManageImportsDetails } from "./manage-imports-details";
 
-jest.mock("react-router-dom", () => jest.requireActual("react-router-dom"));
+jest.mock("react-router", () => jest.requireActual("react-router"));
 
 describe("Import details route validation", () => {
   it.each(["abc", "12abc", "0", "-1", "1.5", "Infinity"])(
@@ -15,9 +15,9 @@ describe("Import details route validation", () => {
     async (importId) => {
       const request = jest.fn();
       server.use(
-        rest.get("/hub/*", (_, res, ctx) => {
+        http.get("/hub/*", () => {
           request();
-          return res(ctx.json([]));
+          return HttpResponse.json([]);
         })
       );
 

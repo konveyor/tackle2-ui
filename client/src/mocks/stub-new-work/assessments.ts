@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { Assessment, InitialAssessment } from "@app/api/models";
 import { hub } from "@app/api/rest";
@@ -198,44 +198,47 @@ const mockAssessmentArray: Assessment[] = [
 ];
 
 const handlers = [
-  rest.get(hub`/questionnaires`, (req, res, ctx) => {
-    return res(ctx.json(questionnaireData));
+  http.get(hub`/questionnaires`, () => {
+    return HttpResponse.json(questionnaireData);
   }),
 
-  rest.get(hub`/assessments`, (req, res, ctx) => {
-    return res(ctx.json(mockAssessmentArray));
+  http.get(hub`/assessments`, () => {
+    return HttpResponse.json(mockAssessmentArray);
   }),
 
-  rest.get(hub`/applications/:applicationId/assessments`, (req, res, ctx) => {
+  http.get(hub`/applications/:applicationId/assessments`, ({ params }) => {
     // Extract the applicationId from the route parameters
-    const applicationId = parseInt(req?.params?.applicationId as string, 10);
+    const applicationId = parseInt(params.applicationId as string, 10);
 
     // Filter the mock assessments based on the applicationId
     const filteredAssessments = mockAssessmentArray.filter(
       (assessment) => assessment?.application?.id === applicationId
     );
 
-    return res(ctx.json(filteredAssessments));
+    return HttpResponse.json(filteredAssessments);
   }),
 
-  rest.get(hub`/assessments/:assessmentId`, (req, res, ctx) => {
-    const { assessmentId } = req.params;
+  http.get(hub`/assessments/:assessmentId`, ({ params }) => {
+    const { assessmentId } = params;
 
     const foundAssessment = mockAssessmentArray.find(
       (assessment) => assessment.id === parseInt(assessmentId as string)
     );
 
     if (foundAssessment) {
-      return res(ctx.json(foundAssessment));
+      return HttpResponse.json(foundAssessment);
     } else {
-      return res(ctx.status(404), ctx.json({ error: "Assessment not found" }));
+      return HttpResponse.json(
+        { error: "Assessment not found" },
+        { status: 404 }
+      );
     }
   }),
   //TODO Finish updating mocks
-  rest.post(hub`/assessments`, async (req, res, ctx) => {
-    console.log("req need to find questionnaire id", req);
+  http.post(hub`/assessments`, async ({ request }) => {
+    console.log("req need to find questionnaire id", request);
 
-    const initialAssessment: InitialAssessment = await req.json();
+    const initialAssessment = (await request.json()) as InitialAssessment;
 
     const newAssessmentId = generateNewAssessmentId();
 
@@ -275,11 +278,11 @@ const handlers = [
       });
     }
 
-    return res(ctx.json(newAssessment), ctx.status(201));
+    return HttpResponse.json(newAssessment, { status: 201 });
   }),
-  rest.patch(hub`/assessments/:assessmentId`, async (req, res, ctx) => {
-    const { assessmentId } = req.params;
-    const updatedData = await req.json();
+  http.patch(hub`/assessments/:assessmentId`, async ({ params, request }) => {
+    const { assessmentId } = params;
+    const updatedData = (await request.json()) as Partial<Assessment>;
 
     const foundAssessmentIndex = mockAssessmentArray.findIndex(
       (assessment) => assessment.id === parseInt(assessmentId as string)
@@ -301,16 +304,18 @@ const handlers = [
         });
       });
 
-      return res(
-        ctx.status(200),
-        ctx.json(mockAssessmentArray[foundAssessmentIndex])
-      );
+      return HttpResponse.json(mockAssessmentArray[foundAssessmentIndex], {
+        status: 200,
+      });
     } else {
-      return res(ctx.status(404), ctx.json({ error: "Assessment not found" }));
+      return HttpResponse.json(
+        { error: "Assessment not found" },
+        { status: 404 }
+      );
     }
   }),
-  rest.delete(hub`/assessments/:assessmentId`, (req, res, ctx) => {
-    const { assessmentId } = req.params;
+  http.delete(hub`/assessments/:assessmentId`, ({ params }) => {
+    const { assessmentId } = params;
 
     const foundIndex = mockAssessmentArray.findIndex(
       (assessment) => assessment.id === parseInt(assessmentId as string)
@@ -337,9 +342,12 @@ const handlers = [
         }
       }
 
-      return res(ctx.status(204)); // Return a 204 (No Content) status for a successful delete
+      return new HttpResponse(null, { status: 204 }); // Return a 204 (No Content) status for a successful delete
     } else {
-      return res(ctx.status(404), ctx.json({ error: "Assessment not found" }));
+      return HttpResponse.json(
+        { error: "Assessment not found" },
+        { status: 404 }
+      );
     }
   }),
 ];
