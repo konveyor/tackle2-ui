@@ -2,7 +2,7 @@ import { useState } from "react";
 import * as React from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
-import { useForm } from "react-hook-form";
+import { FormState, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import {
@@ -84,6 +84,7 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     });
 
     addUpdatingTrackerId(tracker.id);
+    onClose();
   };
 
   const onUpdateTrackerSuccess = (tracker: Tracker) => {
@@ -95,21 +96,24 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     });
 
     addUpdatingTrackerId(tracker.id);
+    onClose();
   };
 
   const onCreateUpdatetrackerError = (error: AxiosError) => {
     setAxiosError(error);
   };
 
-  const { mutate: createTracker } = useCreateTrackerMutation(
-    onCreateTrackerSuccess,
-    onCreateUpdatetrackerError
-  );
+  const { mutate: createTracker, isLoading: isCreating } =
+    useCreateTrackerMutation(
+      onCreateTrackerSuccess,
+      onCreateUpdatetrackerError
+    );
 
-  const { mutate: updateTracker } = useUpdateTrackerMutation(
-    onUpdateTrackerSuccess,
-    onCreateUpdatetrackerError
-  );
+  const { mutate: updateTracker, isLoading: isUpdating } =
+    useUpdateTrackerMutation(
+      onUpdateTrackerSuccess,
+      onCreateUpdatetrackerError
+    );
 
   const onSubmit = (formValues: FormValues) => {
     const matchingCredential = identities.find(
@@ -132,7 +136,6 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     } else {
       createTracker(payload);
     }
-    onClose();
   };
 
   const standardStrictURL = new RegExp(standardStrictURLRegex);
@@ -161,12 +164,7 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     insecure: yup.boolean().required(),
   });
 
-  const {
-    handleSubmit,
-    formState: { isSubmitting, isValidating, isValid, isDirty },
-    getValues,
-    control,
-  } = useForm<FormValues>({
+  const { handleSubmit, control } = useForm<FormValues>({
     defaultValues: {
       name: tracker?.name || "",
       url: tracker?.url || "",
@@ -178,7 +176,7 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
     mode: "all",
   });
 
-  const values = getValues();
+  const kind = useWatch({ control, name: "kind" });
 
   const identityOptions = (
     kind?: IssueManagerKind
@@ -254,7 +252,7 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
             toggleAriaLabel="Credentials select dropdown toggle"
             ariaLabel={name}
             value={value}
-            options={identityOptions(values.kind)}
+            options={identityOptions(kind)}
             onSelect={(selection) => onChange(selection ?? "")}
           />
         )}
@@ -286,27 +284,39 @@ export const TrackerForm: React.FC<TrackerFormProps> = ({
         )}
       />
 
-      <ActionGroup>
-        <Button
-          type="submit"
-          aria-label="submit"
-          id="submit"
-          variant={ButtonVariant.primary}
-          isDisabled={!isValid || isSubmitting || isValidating || !isDirty}
-        >
-          {!tracker ? "Create" : "Save"}
-        </Button>
-        <Button
-          type="button"
-          id="cancel"
-          aria-label="cancel"
-          variant={ButtonVariant.link}
-          isDisabled={isSubmitting || isValidating}
-          onClick={onClose}
-        >
-          Cancel
-        </Button>
-      </ActionGroup>
+      <FormState
+        control={control}
+        render={({ isSubmitting, isValidating, isValid, isDirty }) => (
+          <ActionGroup>
+            <Button
+              type="submit"
+              aria-label="submit"
+              id="submit"
+              variant={ButtonVariant.primary}
+              isDisabled={
+                !isValid ||
+                isSubmitting ||
+                isValidating ||
+                isCreating ||
+                isUpdating ||
+                !isDirty
+              }
+            >
+              {!tracker ? "Create" : "Save"}
+            </Button>
+            <Button
+              type="button"
+              id="cancel"
+              aria-label="cancel"
+              variant={ButtonVariant.link}
+              isDisabled={isSubmitting || isValidating}
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+          </ActionGroup>
+        )}
+      />
     </Form>
   );
 };
