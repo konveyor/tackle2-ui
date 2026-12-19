@@ -1,11 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 
-import { ApplicationAssetGenerationTask, TargetProfile } from "@app/api/models";
-import { DecoratedApplication } from "@app/pages/applications/useDecoratedApplications";
+import { TargetProfile } from "@app/api/models";
 
 import { AdvancedOptionsState } from "../step-advanced-options";
 import { ParameterState } from "../step-capture-parameters";
-import { ResultsData } from "../step-results";
 import {
   InitialStateRecipe,
   WizardState,
@@ -50,21 +48,6 @@ const mockInvalidAdvancedOptions: AdvancedOptionsState = {
   renderTemplates: false,
 };
 
-const mockResults: ResultsData = {
-  success: [
-    {
-      task: {
-        id: 1,
-        kind: "asset-generation",
-        name: "test-generation-task",
-        application: { id: 1, name: "test-app" },
-      } as ApplicationAssetGenerationTask,
-      application: {} as DecoratedApplication,
-    },
-  ],
-  failure: [],
-};
-
 describe("useWizardReducer (generate-assets-wizard)", () => {
   it("initializes with default state", () => {
     const { result } = renderHook(() => useWizardReducer());
@@ -72,15 +55,15 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
     const expectedInitialState: WizardState = {
       profile: undefined,
       parameters: {
-        isValid: true, // Note: This is true by default due to TODO #2498 comment
+        isValid: false,
         parametersRequired: false,
       },
       advancedOptions: {
         isValid: true,
         renderTemplates: true,
       },
+      advancedOptionsVisited: false,
       isReady: false,
-      results: null,
     };
 
     expect(result.current.state).toEqual(expectedInitialState);
@@ -112,7 +95,7 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       });
 
       expect(result.current.state.profile).toEqual(mockTargetProfile);
-      expect(result.current.state.isReady).toBe(true); // Should be true because default parameters and advancedOptions are valid
+      expect(result.current.state.isReady).toBe(false); // Still false because parameters are not yet valid by default
     });
 
     it("updates existing profile", () => {
@@ -221,34 +204,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       expect(result.current.state.advancedOptions).toEqual(
         mockValidAdvancedOptions
       );
-    });
-  });
-
-  describe("setResults", () => {
-    it("sets results data", () => {
-      const { result } = renderHook(() => useWizardReducer());
-
-      act(() => {
-        result.current.setResults(mockResults);
-      });
-
-      expect(result.current.state.results).toEqual(mockResults);
-    });
-
-    it("sets results to null", () => {
-      const { result } = renderHook(() => useWizardReducer());
-
-      // First set results
-      act(() => {
-        result.current.setResults(mockResults);
-      });
-
-      // Then set to null
-      act(() => {
-        result.current.setResults(null);
-      });
-
-      expect(result.current.state.results).toBeNull();
     });
   });
 
@@ -370,7 +325,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
         result.current.setProfile(mockTargetProfile);
         result.current.setParameters(mockValidParameters);
         result.current.setAdvancedOptions(mockValidAdvancedOptions);
-        result.current.setResults(mockResults);
       });
 
       // Verify state is modified
@@ -379,7 +333,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       expect(result.current.state.advancedOptions).toEqual(
         mockValidAdvancedOptions
       );
-      expect(result.current.state.results).toEqual(mockResults);
       expect(result.current.state.isReady).toBe(true);
 
       // Reset
@@ -391,15 +344,15 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       const expectedInitialState: WizardState = {
         profile: undefined,
         parameters: {
-          isValid: true, // Note: This is true by default due to TODO #2498 comment
+          isValid: false,
           parametersRequired: false,
         },
         advancedOptions: {
           isValid: true,
           renderTemplates: true,
         },
+        advancedOptionsVisited: false,
         isReady: false,
-        results: null,
       };
 
       expect(result.current.state).toEqual(expectedInitialState);
@@ -434,8 +387,8 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
           isValid: true,
           renderTemplates: false,
         },
+        advancedOptionsVisited: false,
         isReady: true,
-        results: null,
       };
 
       // Verify custom initial state
@@ -444,12 +397,10 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       // Modify state
       act(() => {
         result.current.setParameters(mockInvalidParameters);
-        result.current.setResults(mockResults);
       });
 
       // Verify state is modified
       expect(result.current.state.parameters).toEqual(mockInvalidParameters);
-      expect(result.current.state.results).toEqual(mockResults);
       expect(result.current.state.isReady).toBe(false);
 
       // Reset
@@ -481,7 +432,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
         setProfile: result.current.setProfile,
         setParameters: result.current.setParameters,
         setAdvancedOptions: result.current.setAdvancedOptions,
-        setResults: result.current.setResults,
         reset: result.current.reset,
       };
 
@@ -499,7 +449,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       expect(result.current.setAdvancedOptions).toBe(
         initialSetters.setAdvancedOptions
       );
-      expect(result.current.setResults).toBe(initialSetters.setResults);
       expect(result.current.reset).toBe(initialSetters.reset);
     });
   });
@@ -514,7 +463,7 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       });
 
       expect(result.current.state.profile).toEqual(mockTargetProfile);
-      expect(result.current.state.isReady).toBe(true); // Should be true because default params and advanced options are valid
+      expect(result.current.state.isReady).toBe(false); // False because parameters are not yet valid by default
 
       // Set invalid parameters
       act(() => {
@@ -532,21 +481,12 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       expect(result.current.state.parameters).toEqual(mockValidParameters);
       expect(result.current.state.isReady).toBe(true);
 
-      // Set results
-      act(() => {
-        result.current.setResults(mockResults);
-      });
-
-      expect(result.current.state.results).toEqual(mockResults);
-      expect(result.current.state.isReady).toBe(true); // Should still be true
-
       // Invalidate advanced options
       act(() => {
         result.current.setAdvancedOptions(mockInvalidAdvancedOptions);
       });
 
       expect(result.current.state.isReady).toBe(false);
-      expect(result.current.state.results).toEqual(mockResults); // Results should persist
     });
 
     it("handles simultaneous state updates in single act", () => {
@@ -556,7 +496,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
         result.current.setProfile(mockTargetProfile);
         result.current.setParameters(mockValidParameters);
         result.current.setAdvancedOptions(mockValidAdvancedOptions);
-        result.current.setResults(mockResults);
       });
 
       expect(result.current.state.profile).toEqual(mockTargetProfile);
@@ -564,23 +503,22 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       expect(result.current.state.advancedOptions).toEqual(
         mockValidAdvancedOptions
       );
-      expect(result.current.state.results).toEqual(mockResults);
       expect(result.current.state.isReady).toBe(true);
     });
 
-    it("correctly calculates isReady with default parameter values", () => {
+    it("keeps isReady false with default (unvalidated) parameter values", () => {
       const { result } = renderHook(() => useWizardReducer());
 
-      // Since default parameters.isValid is true and advancedOptions.isValid is true,
-      // adding just a profile should make isReady true
+      // Default parameters.isValid is false, so adding just a profile is not
+      // enough to make the wizard ready; the parameters step must validate first.
       act(() => {
         result.current.setProfile(mockTargetProfile);
       });
 
-      expect(result.current.state.isReady).toBe(true);
+      expect(result.current.state.isReady).toBe(false);
     });
 
-    it("preserves parameters, advancedOptions, and results when changing profiles", () => {
+    it("resets parameters but preserves advancedOptions when changing profiles", () => {
       const { result } = renderHook(() => useWizardReducer());
 
       const secondProfile: TargetProfile = {
@@ -594,7 +532,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
         result.current.setProfile(mockTargetProfile);
         result.current.setParameters(mockValidParameters);
         result.current.setAdvancedOptions(mockValidAdvancedOptions);
-        result.current.setResults(mockResults);
       });
 
       act(() => {
@@ -602,11 +539,41 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       });
 
       expect(result.current.state.profile).toEqual(secondProfile);
-      expect(result.current.state.parameters).toEqual(mockValidParameters);
+      // Parameters belong to the previous profile's generators, so they reset.
+      expect(result.current.state.parameters).toEqual({
+        isValid: false,
+        parametersRequired: false,
+      });
       expect(result.current.state.advancedOptions).toEqual(
         mockValidAdvancedOptions
       );
-      expect(result.current.state.results).toEqual(mockResults);
+      expect(result.current.state.advancedOptionsVisited).toBe(false);
+      expect(result.current.state.isReady).toBe(false);
+    });
+
+    it("marks advanced options as visited when their state is set", () => {
+      const { result } = renderHook(() => useWizardReducer());
+
+      act(() => {
+        result.current.setAdvancedOptions(mockValidAdvancedOptions);
+      });
+
+      expect(result.current.state.advancedOptionsVisited).toBe(true);
+    });
+
+    it("keeps parameters when the same profile is selected again", () => {
+      const { result } = renderHook(() => useWizardReducer());
+
+      act(() => {
+        result.current.setProfile(mockTargetProfile);
+        result.current.setParameters(mockValidParameters);
+      });
+
+      act(() => {
+        result.current.setProfile({ ...mockTargetProfile });
+      });
+
+      expect(result.current.state.parameters).toEqual(mockValidParameters);
       expect(result.current.state.isReady).toBe(true);
     });
 
@@ -685,11 +652,6 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       });
       states.push(result.current.state);
 
-      act(() => {
-        result.current.setResults(mockResults);
-      });
-      states.push(result.current.state);
-
       // Verify all states are different references
       const uniqueStates = new Set(states);
       expect(uniqueStates.size).toBe(states.length);
@@ -703,15 +665,15 @@ describe("useWizardReducer (generate-assets-wizard)", () => {
       const expectedInitialState: WizardState = {
         profile: undefined,
         parameters: {
-          isValid: true,
+          isValid: false,
           parametersRequired: false,
         },
         advancedOptions: {
           isValid: true,
           renderTemplates: true,
         },
+        advancedOptionsVisited: false,
         isReady: false,
-        results: null,
       };
 
       // Modify state

@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
@@ -25,9 +25,9 @@ describe("Analysis detail route params", () => {
   ])("redirects %s before fetching", async (path) => {
     const request = jest.fn();
     server.use(
-      rest.get("/hub/*", (_, res, ctx) => {
+      http.get("/hub/*", () => {
         request();
-        return res(ctx.json({}));
+        return HttpResponse.json({});
       })
     );
     render(
@@ -53,21 +53,20 @@ describe("Analysis detail route params", () => {
     "renders valid analysis with optional attachment present: %s",
     async (withAttachment) => {
       server.use(
-        rest.get("/hub/tasks/7", (_, res, ctx) =>
-          res(
-            ctx.json({
-              id: 7,
-              name: "Java analysis",
-              state: "Succeeded",
-              attached: [{ id: 9, name: "report.json" }],
-            })
-          )
+        http.get("/hub/tasks/7", () =>
+          HttpResponse.json({
+            id: 7,
+            name: "Java analysis",
+            state: "Succeeded",
+            attached: [{ id: 9, name: "report.json" }],
+          })
         ),
-        rest.get("/hub/applications/3", (_, res, ctx) =>
-          res(ctx.json({ id: 3, name: "Inventory app" }))
+        http.get("/hub/applications/3", () =>
+          HttpResponse.json({ id: 3, name: "Inventory app" })
         ),
-        rest.get("/hub/files/9", (_, res, ctx) => res(ctx.text("{}")))
+        http.get("/hub/files/9", () => HttpResponse.text("{}"))
       );
+
       render(
         <MemoryRouter
           initialEntries={[

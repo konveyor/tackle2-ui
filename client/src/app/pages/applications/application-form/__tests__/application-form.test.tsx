@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import {
   fireEvent,
@@ -18,13 +18,13 @@ describe("Component: application-form", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     server.use(
-      rest.get("/hub/businessservices", (req, res, ctx) => {
-        return res(ctx.status(200), ctx.json([{ id: 1, name: "service" }]));
+      http.get("/hub/businessservices", () => {
+        return HttpResponse.json([{ id: 1, name: "service" }], { status: 200 });
       }),
-      rest.get("/hub/stakeholders", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/applications", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/tagCategories", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/platforms", (_, res, ctx) => res(ctx.json([])))
+      http.get("/hub/stakeholders", () => HttpResponse.json([])),
+      http.get("/hub/applications", () => HttpResponse.json([])),
+      http.get("/hub/tagcategories", () => HttpResponse.json([])),
+      http.get("/hub/platforms", () => HttpResponse.json([]))
     );
   });
 

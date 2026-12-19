@@ -1,4 +1,6 @@
-import { type RestHandler, rest, setupWorker } from "msw";
+import { setupWorker } from "msw/browser";
+import { type HttpHandler, http } from "msw/http";
+import { passthrough } from "msw/utils/passthrough";
 
 import { config } from "./config";
 import stubNewWork from "./stub-new-work";
@@ -8,14 +10,14 @@ import stubNewWork from "./stub-new-work";
  * server to handle.  This is useful to see traffic, in the console logs, that is not
  * being mocked elsewhere.
  */
-const passthroughHandler: RestHandler = rest.all("/hub/*", (req) => {
+const passthroughHandler: HttpHandler = http.all("/hub/*", ({ request }) => {
   console.log(
     "%cmsw passthrough%c \u{1fa83} %s",
     "font-weight: bold",
     "font-weight: normal",
-    req.url
+    request.url
   );
-  return req.passthrough();
+  return passthrough();
 });
 
 const handlers = [

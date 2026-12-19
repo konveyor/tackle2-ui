@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
@@ -15,9 +15,9 @@ describe("Import details route validation", () => {
     async (importId) => {
       const request = jest.fn();
       server.use(
-        rest.get("/hub/*", (_, res, ctx) => {
+        http.get("/hub/*", () => {
           request();
-          return res(ctx.json([]));
+          return HttpResponse.json([]);
         })
       );
 

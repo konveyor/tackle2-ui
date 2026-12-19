@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import {
   fireEvent,
@@ -15,15 +15,15 @@ describe("Component: proxy-form", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     server.use(
-      rest.get("/hub/proxies", (_, res, ctx) => res(ctx.json([]))),
-      rest.get("/hub/identities", (req, res, ctx) => {
-        return res(
-          ctx.status(200),
-          ctx.json([
+      http.get("/hub/proxies", () => HttpResponse.json([])),
+      http.get("/hub/identities", () => {
+        return HttpResponse.json(
+          [
             { id: 0, name: "proxy-cred", kind: "proxy" },
             { id: 1, name: "maven-cred", kind: "maven" },
             { id: 2, name: "source-cred", kind: "source" },
-          ])
+          ],
+          { status: 200 }
         );
       })
     );

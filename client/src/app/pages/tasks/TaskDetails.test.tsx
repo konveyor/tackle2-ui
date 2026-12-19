@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Paths } from "@app/Paths";
@@ -40,9 +40,9 @@ describe("Task detail route params", () => {
   ])("redirects %s before fetching", async (path, destination) => {
     const request = jest.fn();
     server.use(
-      rest.get("/hub/*", (_, res, ctx) => {
+      http.get("/hub/*", () => {
         request();
-        return res(ctx.json({}));
+        return HttpResponse.json({});
       })
     );
     renderDetails(path);
@@ -60,22 +60,21 @@ describe("Task detail route params", () => {
   ])("keeps optional params optional on %s", async (path, label, href) => {
     const applicationRequest = jest.fn();
     server.use(
-      rest.get("/hub/tasks/7", (_, res, ctx) =>
-        res(
-          ctx.json({
-            id: 7,
-            name: "Import",
-            state: "Succeeded",
-            attached: [{ id: 9, name: "report.json" }],
-          })
-        )
+      http.get("/hub/tasks/7", () =>
+        HttpResponse.json({
+          id: 7,
+          name: "Import",
+          state: "Succeeded",
+          attached: [{ id: 9, name: "report.json" }],
+        })
       ),
-      rest.get("/hub/applications/:id", (_, res, ctx) => {
+      http.get("/hub/applications/:id", () => {
         applicationRequest();
-        return res(ctx.json({ id: 3, name: "Inventory app" }));
+        return HttpResponse.json({ id: 3, name: "Inventory app" });
       }),
-      rest.get("/hub/files/9", (_, res, ctx) => res(ctx.text("{}")))
+      http.get("/hub/files/9", () => HttpResponse.text("{}"))
     );
+
     renderDetails(path);
 
     expect(
