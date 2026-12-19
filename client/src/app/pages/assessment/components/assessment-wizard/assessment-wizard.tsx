@@ -477,6 +477,11 @@ export const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
       ([name, answer]) => initialQuestions[name] !== answer
     );
 
+    // Checking if any section comments have changed
+    const commentsChanged = Object.entries(initialComments).some(
+      ([name, comment]) => values[COMMENTS_KEY][name] !== comment
+    );
+
     // Checking if any stakeholders or stakeholder groups have changed
     const stakeholdersAndGroupsChanged = (
       initialRefs: GroupedStakeholderRef[],
@@ -502,6 +507,7 @@ export const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
     // Determine if there's been any change
     return (
       questionsChanged ||
+      commentsChanged ||
       stakeholdersAndGroupsChanged(initialCombinedRefs, currentCombinedRefs)
     );
   };
