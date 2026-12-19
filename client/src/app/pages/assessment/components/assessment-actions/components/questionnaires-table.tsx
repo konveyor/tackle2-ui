@@ -61,8 +61,13 @@ const QuestionnairesTable: React.FC<QuestionnairesTableProps> = ({
 
   const [createdAssessment, setCreatedAssessment] =
     useState<AssessmentWithSectionOrder | null>(null);
-  const handleModalOpen = (assessment: AssessmentWithSectionOrder) => {
+  const [isNewAssessment, setIsNewAssessment] = useState(false);
+  const handleModalOpen = (
+    assessment: AssessmentWithSectionOrder,
+    isNewAssessment: boolean
+  ) => {
     setCreatedAssessment(assessment);
+    setIsNewAssessment(isNewAssessment);
   };
 
   const handleModalClose = () => {
@@ -149,6 +154,7 @@ const QuestionnairesTable: React.FC<QuestionnairesTableProps> = ({
         isOpen={!!createdAssessment}
         onRequestClose={handleModalClose}
         assessment={createdAssessment}
+        isNewAssessment={isNewAssessment}
       />
     </>
   );

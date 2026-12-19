@@ -37,7 +37,10 @@ interface DynamicAssessmentActionsRowProps {
   archetype?: Archetype;
   assessment?: AssessmentWithSectionOrder;
   isReadonly?: boolean;
-  onOpenModal: (assessment: AssessmentWithSectionOrder) => void;
+  onOpenModal: (
+    assessment: AssessmentWithSectionOrder,
+    isNewAssessment: boolean
+  ) => void;
 }
 
 const DynamicAssessmentActionsRow: FunctionComponent<
@@ -84,10 +87,10 @@ const DynamicAssessmentActionsRow: FunctionComponent<
   const determineAction = useCallback(() => {
     if (!assessment) {
       return AssessmentAction.Take;
-    } else if (assessment.status === "started") {
-      return AssessmentAction.Continue;
-    } else {
+    } else if (assessment.status === "complete") {
       return AssessmentAction.Retake;
+    } else {
+      return AssessmentAction.Continue;
     }
   }, [assessment]);
 
@@ -119,7 +122,7 @@ const DynamicAssessmentActionsRow: FunctionComponent<
       const assessmentWithOrder: AssessmentWithSectionOrder =
         addSectionOrderToQuestions(result);
 
-      onOpenModal(assessmentWithOrder);
+      onOpenModal(assessmentWithOrder, true);
     } catch (error) {
       console.error("Error while creating assessment:", error);
       pushNotification({
@@ -158,10 +161,10 @@ const DynamicAssessmentActionsRow: FunctionComponent<
     if (action === AssessmentAction.Take) {
       takeAssessment();
     } else if (action === AssessmentAction.Continue && assessment?.id) {
-      onOpenModal(assessment);
+      onOpenModal(assessment, false);
     } else if (action === AssessmentAction.Retake) {
       if (assessment) {
-        onOpenModal(assessment);
+        onOpenModal(assessment, false);
       }
     }
   };
