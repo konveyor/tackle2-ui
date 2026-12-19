@@ -41,6 +41,7 @@ import { getAxiosErrorMessage } from "@app/utils/utils";
 
 import AnalysisProfileDetailDrawer from "./components/analysis-profile-detail-drawer";
 import { AnalysisProfileWizard } from "./profile-wizard/analysis-profile-wizard";
+import { getAnalysisProfileUsage } from "./utils";
 
 /**
  * Hook to find archetypes that reference a given analysis profile
@@ -51,15 +52,13 @@ const useArchetypesUsingAnalysisProfile = (
 ): Archetype[] => {
   const { archetypes } = useFetchArchetypes();
 
-  return React.useMemo(() => {
-    if (!analysisProfile) return [];
-    return archetypes.filter((archetype) =>
-      archetype.profiles?.some(
-        (targetProfile) =>
-          targetProfile.analysisProfile?.id === analysisProfile.id
-      )
-    );
-  }, [archetypes, analysisProfile]);
+  return React.useMemo(
+    () =>
+      getAnalysisProfileUsage(archetypes, analysisProfile?.id).map(
+        ({ archetype }) => archetype
+      ),
+    [archetypes, analysisProfile]
+  );
 };
 
 export const AnalysisProfiles: React.FC = () => {
