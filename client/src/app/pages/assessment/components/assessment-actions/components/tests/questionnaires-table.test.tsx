@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { MemoryRouter } from "react-router";
 
 import {
@@ -56,12 +56,12 @@ describe("QuestionnairesTable", () => {
   beforeEach(() => {
     deletedIds.length = 0;
     server.use(
-      rest.post("/hub/applications/:id/assessments", (_, res, ctx) =>
-        res(ctx.json(emptyAssessment))
+      http.post("/hub/applications/:id/assessments", () =>
+        HttpResponse.json(emptyAssessment)
       ),
-      rest.delete("/hub/assessments/:id", (req, res, ctx) => {
-        deletedIds.push(String(req.params.id));
-        return res(ctx.status(204));
+      http.delete("/hub/assessments/:id", ({ params }) => {
+        deletedIds.push(String(params.id));
+        return new HttpResponse(null, { status: 204 });
       })
     );
   });
