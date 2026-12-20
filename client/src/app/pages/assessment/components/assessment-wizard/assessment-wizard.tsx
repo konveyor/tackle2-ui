@@ -134,10 +134,9 @@ export const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
       assessment.sections
         .flatMap((f) => f.questions)
         .forEach((question) => {
-          const existingAnswer = assessment?.sections
-            ?.flatMap((section) => section.questions)
-            .find((q) => q.text === question.text)
-            ?.answers.find((a) => a.selected === true);
+          const existingAnswer = question.answers.find(
+            (a) => a.selected === true
+          );
 
           questions[getQuestionFieldName(question, false)] =
             existingAnswer?.text || "";
