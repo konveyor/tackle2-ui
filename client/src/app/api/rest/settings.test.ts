@@ -1,4 +1,4 @@
-import { rest } from "msw";
+import { HttpResponse, http } from "msw/http";
 
 import { server } from "@mocks/server";
 
@@ -10,9 +10,9 @@ describe("updateSetting", () => {
   beforeEach(() => {
     body = undefined;
     server.use(
-      rest.put("/hub/settings/:key", async (req, res, ctx) => {
-        body = await req.text();
-        return res(ctx.status(204));
+      http.put("/hub/settings/:key", async ({ request }) => {
+        body = await request.text();
+        return new HttpResponse(null, { status: 204 });
       })
     );
   });
