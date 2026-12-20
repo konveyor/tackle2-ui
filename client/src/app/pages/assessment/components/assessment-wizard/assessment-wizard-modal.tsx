@@ -9,12 +9,14 @@ interface AssessmentModalProps {
   isOpen: boolean;
   onRequestClose: () => void;
   assessment: AssessmentWithSectionOrder | null;
+  isNewAssessment: boolean;
 }
 
 const AssessmentModal: FunctionComponent<AssessmentModalProps> = ({
   isOpen,
   onRequestClose,
   assessment,
+  isNewAssessment,
 }) => {
   return (
     <>
@@ -25,7 +27,11 @@ const AssessmentModal: FunctionComponent<AssessmentModalProps> = ({
           onEscapePress={onRequestClose}
           variant="large"
         >
-          <AssessmentWizard assessment={assessment} onClose={onRequestClose} />
+          <AssessmentWizard
+            assessment={assessment}
+            isNewAssessment={isNewAssessment}
+            onClose={onRequestClose}
+          />
         </Modal>
       )}
     </>

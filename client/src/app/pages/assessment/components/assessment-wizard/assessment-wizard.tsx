@@ -74,11 +74,14 @@ export interface AssessmentWizardValues {
 
 export interface AssessmentWizardProps {
   assessment?: AssessmentWithSectionOrder;
+  /** Created for this wizard session, so cancelling discards it if it is still empty */
+  isNewAssessment?: boolean;
   onClose: () => void;
 }
 
 export const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
   assessment,
+  isNewAssessment = false,
   onClose,
 }) => {
   const isArchetype = useIsArchetype();
@@ -513,7 +516,7 @@ export const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
   };
 
   const handleCancelAssessment = () => {
-    if (assessment) {
+    if (assessment && isNewAssessment) {
       if (isArchetype) {
         if (assessment.status === "empty") {
           deleteAssessmentMutation({
