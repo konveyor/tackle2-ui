@@ -67,7 +67,7 @@ export const TabArchetypes: React.FC<TabArchetypesProps> = ({
   return (
     <DrawerTabContent>
       <Table
-        aria-label="Archetypes using this analysis profile"
+        aria-label={t("message.analysisProfileArchetypesTableLabel")}
         className={spacing.mtMd}
         variant="compact"
       >
