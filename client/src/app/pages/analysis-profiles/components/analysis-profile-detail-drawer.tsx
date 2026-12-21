@@ -16,6 +16,7 @@ import {
   NoEntitySelected,
 } from "@app/components/detail-drawer";
 
+import { TabArchetypes } from "./tab-archetypes";
 import { TabDetailsContent } from "./tab-details-content";
 import { WizardBasedTabDetails } from "./wizard-based-tab-details";
 
@@ -27,6 +28,7 @@ interface IAnalysisProfileDetailDrawerProps {
 enum TabKey {
   Summary = 0,
   Details = 1,
+  Archetypes = 2,
 }
 
 const AnalysisProfileDetailDrawer: React.FC<
@@ -72,6 +74,12 @@ const AnalysisProfileDetailDrawer: React.FC<
               title={<TabTitleText>{t("terms.details")}</TabTitleText>}
             >
               <TabDetailsContent analysisProfile={analysisProfile} />
+            </Tab>
+            <Tab
+              eventKey={TabKey.Archetypes}
+              title={<TabTitleText>{t("terms.archetypes")}</TabTitleText>}
+            >
+              <TabArchetypes analysisProfile={analysisProfile} />
             </Tab>
           </Tabs>
         </DrawerTabsContainer>
