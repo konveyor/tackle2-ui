@@ -1,4 +1,4 @@
-import { FC, Ref, useState } from "react";
+import { FC, MutableRefObject, Ref, useRef, useState } from "react";
 import {
   MenuToggle,
   MenuToggleElement,
@@ -38,6 +38,7 @@ const SimpleSelect: FC<SimpleSelectProps> = ({
   toggleStatus,
 }) => {
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const toggleElementRef = useRef<MenuToggleElement | null>(null);
 
   const toggle = (toggleRef: Ref<MenuToggleElement>) => {
     const selectedOption = options.find(
@@ -52,7 +53,18 @@ const SimpleSelect: FC<SimpleSelectProps> = ({
       <MenuToggle
         aria-label={toggleAriaLabel ?? ariaLabel}
         ouiaId={toggleId}
-        ref={toggleRef}
+        ref={(element: MenuToggleElement | null) => {
+          // Keep a local handle on the toggle so the menu can be rendered next to it
+          // inside a dialog. PatternFly portals the menu to document.body by default,
+          // which puts it outside a modal's focus trap and makes the arrow keys dead.
+          toggleElementRef.current = element;
+          if (typeof toggleRef === "function") {
+            toggleRef(element);
+          } else if (toggleRef) {
+            (toggleRef as MutableRefObject<MenuToggleElement | null>).current =
+              element;
+          }
+        }}
         onClick={() => {
           setIsFilterDropdownOpen(!isFilterDropdownOpen);
         }}
@@ -79,6 +91,12 @@ const SimpleSelect: FC<SimpleSelectProps> = ({
       }}
       isOpen={isFilterDropdownOpen}
       shouldFocusToggleOnSelect
+      popperProps={{
+        appendTo: () =>
+          (toggleElementRef.current?.closest(
+            '[role="dialog"]'
+          ) as HTMLElement | null) ?? document.body,
+      }}
     >
       <SelectList id={`${toggleId}-listbox`}>
         {options.map(({ label, value, optionProps }) => (
