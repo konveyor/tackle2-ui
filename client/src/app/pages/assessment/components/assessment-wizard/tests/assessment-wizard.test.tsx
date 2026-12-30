@@ -86,4 +86,28 @@ describe("AssessmentWizard", () => {
     expect(save).toBeDisabled();
     expect(saveAndReview).toBeDisabled();
   });
+
+  it("shows and keeps the comment of a section whose name has a dot", async () => {
+    const user = userEvent.setup();
+    const assessment: AssessmentWithSectionOrder = {
+      ...completeAssessment,
+      sections: [{ ...completeAssessment.sections[0], name: "Node.js" }],
+    };
+    render(
+      <MemoryRouter>
+        <AssessmentWizard assessment={assessment} onClose={jest.fn()} />
+      </MemoryRouter>
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "actions.next" })
+    );
+
+    const comments = await screen.findByRole("textbox", { name: "comments" });
+    expect(comments).toHaveValue("initial note");
+
+    await user.type(comments, "!");
+    expect(comments).toHaveValue("initial note!");
+    expect(screen.getByRole("button", { name: "actions.save" })).toBeEnabled();
+  });
 });
