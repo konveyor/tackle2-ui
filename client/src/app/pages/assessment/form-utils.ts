@@ -3,7 +3,7 @@ import { QuestionWithSectionOrder, Section } from "@app/api/models";
 export const COMMENTS_KEY = "comments";
 export const QUESTIONS_KEY = "questions";
 export const getCommentFieldName = (section: Section, fullName: boolean) => {
-  const fieldName = `section-${section.name}`;
+  const fieldName = `section-${section.order}`;
   const sanitizedFieldName = sanitizeKey(fieldName);
   return fullName
     ? `${COMMENTS_KEY}.${sanitizedFieldName}`
